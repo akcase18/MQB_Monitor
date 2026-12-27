@@ -181,10 +181,10 @@ void test_encode_decode_frame_round_trip()
     const uint8_t payload[] = { 0x01, 0x02, 0x03, 0x04, 0x05 };
     uint8_t       frame_bytes[32];
     size_t        frame_len = encode_frame(MsgType::REQ_GET_STATE,
-                                    payload,
-                                    sizeof(payload),
-                                    frame_bytes,
-                                    sizeof(frame_bytes));
+                                           payload,
+                                           sizeof(payload),
+                                           frame_bytes,
+                                           sizeof(frame_bytes));
     TEST_ASSERT_TRUE(frame_len > 0);
 
     FrameReader reader;
@@ -224,10 +224,10 @@ void test_corrupted_frame_resyncs_on_next_frame()
     const uint8_t payload[] = { 0xAA, 0xBB };
     uint8_t       frame_bytes[16];
     size_t        frame_len = encode_frame(MsgType::REQ_GET_STATE,
-                                    payload,
-                                    sizeof(payload),
-                                    frame_bytes,
-                                    sizeof(frame_bytes));
+                                           payload,
+                                           sizeof(payload),
+                                           frame_bytes,
+                                           sizeof(frame_bytes));
 
     FrameReader reader;
 
@@ -264,10 +264,10 @@ void test_stray_bytes_before_sync_are_ignored()
     const uint8_t payload[] = { 0x42 };
     uint8_t       frame_bytes[16];
     size_t        frame_len = encode_frame(MsgType::REQ_GET_STATE,
-                                    payload,
-                                    sizeof(payload),
-                                    frame_bytes,
-                                    sizeof(frame_bytes));
+                                           payload,
+                                           sizeof(payload),
+                                           frame_bytes,
+                                           sizeof(frame_bytes));
 
     FrameReader reader;
     bool        completed = false;
@@ -288,10 +288,10 @@ void test_stalled_frame_times_out()
     const uint8_t payload[] = { 0x01, 0x02, 0x03 };
     uint8_t       frame_bytes[16];
     size_t        frame_len = encode_frame(MsgType::REQ_GET_STATE,
-                                    payload,
-                                    sizeof(payload),
-                                    frame_bytes,
-                                    sizeof(frame_bytes));
+                                           payload,
+                                           sizeof(payload),
+                                           frame_bytes,
+                                           sizeof(frame_bytes));
 
     FrameReader reader;
     /**
@@ -449,7 +449,7 @@ namespace
         settings.brightness_mode
             = static_cast<uint8_t>(defaults.settings.brightness_mode);
         settings.auto_brightness = defaults.settings.auto_brightness_pct;
-        p = encode_settings(p, settings);
+        p                        = encode_settings(p, settings);
 
         for (uint8_t i = 0; i < core::MAX_PANELS; i++)
         {
@@ -687,9 +687,7 @@ namespace
     /**
      * Appends a log profile block -- a count, then the ids -- at `p`.
      */
-    size_t append_log_block(uint8_t        *p,
-                            const uint16_t *ids,
-                            uint8_t         count)
+    size_t append_log_block(uint8_t *p, const uint16_t *ids, uint8_t count)
     {
         uint8_t *start = p;
         p              = put_u8(p, count);
@@ -722,7 +720,7 @@ void test_apply_config_sets_and_reports_the_log_profile()
     FakeConfigStore   backing;
     core::ConfigStore config(backing);
     config.load();
-    core::SignalStore signals;
+    core::SignalStore  signals;
     RemoteConfigServer server(config, signals);
 
     uint8_t        req[FRAME_MAX_PAYLOAD];
@@ -730,17 +728,15 @@ void test_apply_config_sets_and_reports_the_log_profile()
     const uint16_t ids[] = { 22, 7, 42 };
     len += append_log_block(req + len, ids, 3);
 
-    TEST_ASSERT_EQUAL_UINT8(
-        static_cast<uint8_t>(ApplyResult::Ok),
-        apply(server, MsgType::REQ_APPLY_CONFIG, req, len));
+    TEST_ASSERT_EQUAL_UINT8(static_cast<uint8_t>(ApplyResult::Ok),
+                            apply(server, MsgType::REQ_APPLY_CONFIG, req, len));
 
     core::ConfigStore reloaded(backing);
     reloaded.load();
     TEST_ASSERT_EQUAL_UINT8(3, reloaded.get().log_count);
     TEST_ASSERT_EQUAL_UINT16(22, reloaded.get().log_signals[0]);
     TEST_ASSERT_EQUAL_UINT16(42, reloaded.get().log_signals[2]);
-    TEST_ASSERT_EQUAL_UINT16(core::NO_SIGNAL_ID,
-                             reloaded.get().log_signals[3]);
+    TEST_ASSERT_EQUAL_UINT16(core::NO_SIGNAL_ID, reloaded.get().log_signals[3]);
 
     /**
      * RESP_STATE hands it back, just before the flags byte.
@@ -749,11 +745,11 @@ void test_apply_config_sets_and_reports_the_log_profile()
     MsgType resp_type;
     size_t  resp_len = server.handle_request(
         MsgType::REQ_GET_STATE, nullptr, 0, resp, sizeof(resp), resp_type);
-    const uint8_t *tail = resp + resp_len - 1 - (2 + 3 * 2);
+    const uint8_t *tail   = resp + resp_len - 1 - (2 + 3 * 2);
     uint8_t        source = 0xFF, count = 0;
-    uint16_t       id     = 0;
-    tail                  = get_u8(tail, source);
-    tail                  = get_u8(tail, count);
+    uint16_t       id = 0;
+    tail              = get_u8(tail, source);
+    tail              = get_u8(tail, count);
     TEST_ASSERT_EQUAL_UINT8(0, source);
     TEST_ASSERT_EQUAL_UINT8(3, count);
     tail = get_u16(tail, id);
@@ -768,7 +764,7 @@ void test_apply_config_without_a_log_block_keeps_the_profile()
     config.get().log_count      = 1;
     config.get().log_signals[0] = 7;
     config.save();
-    core::SignalStore signals;
+    core::SignalStore  signals;
     RemoteConfigServer server(config, signals);
 
     /**
@@ -776,9 +772,8 @@ void test_apply_config_without_a_log_block_keeps_the_profile()
      */
     uint8_t req[FRAME_MAX_PAYLOAD];
     size_t  len = build_apply_payload(config.get(), req);
-    TEST_ASSERT_EQUAL_UINT8(
-        static_cast<uint8_t>(ApplyResult::Ok),
-        apply(server, MsgType::REQ_APPLY_CONFIG, req, len));
+    TEST_ASSERT_EQUAL_UINT8(static_cast<uint8_t>(ApplyResult::Ok),
+                            apply(server, MsgType::REQ_APPLY_CONFIG, req, len));
     TEST_ASSERT_EQUAL_UINT8(1, config.get().log_count);
     TEST_ASSERT_EQUAL_UINT16(7, config.get().log_signals[0]);
 }
@@ -788,23 +783,21 @@ void test_apply_config_rejects_a_bad_log_profile()
     FakeConfigStore   backing;
     core::ConfigStore config(backing);
     config.load();
-    core::SignalStore signals;
+    core::SignalStore  signals;
     RemoteConfigServer server(config, signals);
 
     uint8_t req[FRAME_MAX_PAYLOAD];
     size_t  base = build_apply_payload(config.get(), req);
 
     const uint16_t unknown[] = { 22, 9999 };
-    size_t len = base + append_log_block(req + base, unknown, 2);
-    TEST_ASSERT_EQUAL_UINT8(
-        static_cast<uint8_t>(ApplyResult::ErrInvalidSignal),
-        apply(server, MsgType::REQ_APPLY_CONFIG, req, len));
+    size_t         len       = base + append_log_block(req + base, unknown, 2);
+    TEST_ASSERT_EQUAL_UINT8(static_cast<uint8_t>(ApplyResult::ErrInvalidSignal),
+                            apply(server, MsgType::REQ_APPLY_CONFIG, req, len));
 
     const uint16_t repeated[] = { 22, 7, 22 };
     len = base + append_log_block(req + base, repeated, 3);
-    TEST_ASSERT_EQUAL_UINT8(
-        static_cast<uint8_t>(ApplyResult::ErrInvalidSignal),
-        apply(server, MsgType::REQ_APPLY_CONFIG, req, len));
+    TEST_ASSERT_EQUAL_UINT8(static_cast<uint8_t>(ApplyResult::ErrInvalidSignal),
+                            apply(server, MsgType::REQ_APPLY_CONFIG, req, len));
 
     uint16_t too_many[core::MAX_LOG_SIGNALS + 1];
     for (uint8_t i = 0; i <= core::MAX_LOG_SIGNALS; i++)
@@ -812,11 +805,9 @@ void test_apply_config_rejects_a_bad_log_profile()
         too_many[i] = core::SIGNAL_CATALOG[i].id;
     }
     len = base
-          + append_log_block(
-              req + base, too_many, core::MAX_LOG_SIGNALS + 1);
-    TEST_ASSERT_EQUAL_UINT8(
-        static_cast<uint8_t>(ApplyResult::ErrInvalidSignal),
-        apply(server, MsgType::REQ_APPLY_CONFIG, req, len));
+          + append_log_block(req + base, too_many, core::MAX_LOG_SIGNALS + 1);
+    TEST_ASSERT_EQUAL_UINT8(static_cast<uint8_t>(ApplyResult::ErrInvalidSignal),
+                            apply(server, MsgType::REQ_APPLY_CONFIG, req, len));
 
     /**
      * A count promising more ids than the body holds.
@@ -839,7 +830,7 @@ void test_preview_reads_the_log_block_after_its_values()
     FakeConfigStore   backing;
     core::ConfigStore config(backing);
     config.load();
-    core::SignalStore signals;
+    core::SignalStore  signals;
     RemoteConfigServer server(config, signals);
 
     uint8_t  req[FRAME_MAX_PAYLOAD];
@@ -916,13 +907,13 @@ void test_apply_config_clamps_thresholds_to_effective_range()
     float   hi = 500.0f;
     uint8_t req[FRAME_MAX_PAYLOAD];
     size_t  req_len = build_apply_payload(config.get(),
-                                         req,
-                                         &lo,
-                                         &hi,
-                                         0xFFFF,
-                                         /*use_custom=*/true,
-                                         /*custom_min=*/0.0f,
-                                         /*custom_max=*/50.0f);
+                                          req,
+                                          &lo,
+                                          &hi,
+                                          0xFFFF,
+                                          /*use_custom=*/true,
+                                          /*custom_min=*/0.0f,
+                                          /*custom_max=*/50.0f);
 
     uint8_t resp[16];
     MsgType resp_type;
@@ -1042,11 +1033,11 @@ namespace
         uint8_t resp[16] = { 0xFF };
         MsgType resp_type;
         size_t  resp_len = server.handle_request(type,
-                                                payload,
-                                                static_cast<uint16_t>(len),
-                                                resp,
-                                                sizeof(resp),
-                                                resp_type);
+                                                 payload,
+                                                 static_cast<uint16_t>(len),
+                                                 resp,
+                                                 sizeof(resp),
+                                                 resp_type);
         TEST_ASSERT_TRUE(MsgType::RESP_APPLY_RESULT == resp_type);
         TEST_ASSERT_EQUAL_UINT32(1, resp_len);
         return resp[0];
@@ -1191,10 +1182,8 @@ void test_preview_values_replace_live_ones_for_the_session()
     {
         p = put_f32(p, i == 0 ? 87.5f : (i == 1 ? NAN : 0.0f));
     }
-    send_change(server,
-                MsgType::REQ_PREVIEW_CONFIG,
-                req,
-                static_cast<size_t>(p - req));
+    send_change(
+        server, MsgType::REQ_PREVIEW_CONFIG, req, static_cast<size_t>(p - req));
 
     const core::SignalStore *values = server.preview_values();
     TEST_ASSERT_NOT_NULL(values);
@@ -1284,8 +1273,11 @@ void test_rejected_preview_leaves_live_config_untouched()
     server.set_config_callback(record_event, &log);
 
     uint8_t req[FRAME_MAX_PAYLOAD];
-    size_t  req_len = build_apply_payload(config.get(), req, nullptr, nullptr,
-                                         /* bad_signal_id */ 9999);
+    size_t  req_len = build_apply_payload(config.get(),
+                                          req,
+                                          nullptr,
+                                          nullptr,
+                                          /* bad_signal_id */ 9999);
     TEST_ASSERT_EQUAL_UINT8(
         static_cast<uint8_t>(ApplyResult::ErrInvalidSignal),
         send_change(server, MsgType::REQ_PREVIEW_CONFIG, req, req_len));

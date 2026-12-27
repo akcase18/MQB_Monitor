@@ -78,13 +78,13 @@ namespace remote::server
                             break; /* the relay times the request out */
                         }
                         MsgType resp_type;
-                        size_t  resp_len
-                            = server_.handle_request(frame.type,
-                                                     frame.payload,
-                                                     frame.payload_len,
-                                                     resp,
-                                                     protocol::FRAME_MAX_PAYLOAD,
-                                                     resp_type);
+                        size_t  resp_len = server_.handle_request(
+                            frame.type,
+                            frame.payload,
+                            frame.payload_len,
+                            resp,
+                            protocol::FRAME_MAX_PAYLOAD,
+                            resp_type);
                         write_frame(
                             resp_type, resp, static_cast<uint16_t>(resp_len));
                         break;

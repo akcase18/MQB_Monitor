@@ -138,7 +138,8 @@ namespace
                     any = false;
                     for (size_t i = 0; i < wire.in_flight.size(); i++)
                     {
-                        if (static_cast<int32_t>(g_now_us - wire.in_flight[i].arrive_us)
+                        if (static_cast<int32_t>(g_now_us
+                                                 - wire.in_flight[i].arrive_us)
                             >= 0)
                         {
                             InFlight f = wire.in_flight[i];
@@ -215,8 +216,10 @@ namespace
         lone.engine.set_did_length(0x7E0, 0xF405, 1);
         lone.engine.start(Role::Responder);
 
-        lone.engine.on_frame(frame(0x7E0, { 0x03, 0x22, 0xF4, 0x0C }), g_now_us);
-        lone.engine.on_frame(frame(0x7E0, { 0x03, 0x22, 0xF4, 0x05 }), g_now_us);
+        lone.engine.on_frame(frame(0x7E0, { 0x03, 0x22, 0xF4, 0x0C }),
+                             g_now_us);
+        lone.engine.on_frame(frame(0x7E0, { 0x03, 0x22, 0xF4, 0x05 }),
+                             g_now_us);
 
         /**
          * No latency: answered inside on_frame, before any tick.
@@ -233,7 +236,8 @@ namespace
         /**
          * The values move from one answer to the next.
          */
-        lone.engine.on_frame(frame(0x7E0, { 0x03, 0x22, 0xF4, 0x0C }), g_now_us);
+        lone.engine.on_frame(frame(0x7E0, { 0x03, 0x22, 0xF4, 0x0C }),
+                             g_now_us);
         TEST_ASSERT_NOT_EQUAL(a.data[4], lone.sent()[2].data[4]);
         TEST_ASSERT_EQUAL_UINT32(3, lone.engine.counters().exchanges);
     }
@@ -245,13 +249,15 @@ namespace
         lone.engine.add_latency_us(5000);
         lone.engine.start(Role::Responder);
 
-        lone.engine.on_frame(frame(0x7E0, { 0x03, 0x22, 0xF4, 0x0C }), g_now_us);
+        lone.engine.on_frame(frame(0x7E0, { 0x03, 0x22, 0xF4, 0x0C }),
+                             g_now_us);
         lone.tick_for(1950);
         TEST_ASSERT_EQUAL(0, lone.sent().size());
         lone.tick_for(100);
         TEST_ASSERT_EQUAL(1, lone.sent().size());
 
-        lone.engine.on_frame(frame(0x7E0, { 0x03, 0x22, 0xF4, 0x0C }), g_now_us);
+        lone.engine.on_frame(frame(0x7E0, { 0x03, 0x22, 0xF4, 0x0C }),
+                             g_now_us);
         lone.tick_for(4950);
         TEST_ASSERT_EQUAL(1, lone.sent().size());
         lone.tick_for(100);
@@ -296,7 +302,8 @@ namespace
         lone.engine.set_forced_length(29); /* 62 + DID + 29 = 32: FF + 4 CF */
         lone.engine.start(Role::Responder);
 
-        lone.engine.on_frame(frame(0x7E0, { 0x03, 0x22, 0xF4, 0x0C }), g_now_us);
+        lone.engine.on_frame(frame(0x7E0, { 0x03, 0x22, 0xF4, 0x0C }),
+                             g_now_us);
         lone.engine.on_frame(frame(0x7E0, { 0x30, 0x03, 0x02 }), g_now_us);
 
         /**
@@ -351,7 +358,8 @@ namespace
          * another module's id is none of this engine's business.
          */
         lone.engine.on_frame(frame(0x7E0, { 0x02, 0x3E, 0x80 }), g_now_us);
-        lone.engine.on_frame(frame(0x710, { 0x03, 0x22, 0xF4, 0x0C }), g_now_us);
+        lone.engine.on_frame(frame(0x710, { 0x03, 0x22, 0xF4, 0x0C }),
+                             g_now_us);
         lone.tick_for(5000);
         TEST_ASSERT_EQUAL(3, lone.sent().size());
         TEST_ASSERT_EQUAL_UINT32(1, lone.engine.counters().pending);
@@ -359,7 +367,7 @@ namespace
 
     void test_tester_runs_a_closed_loop_against_the_responder()
     {
-        Rig rig;
+        Rig            rig;
         const uint16_t dids[] = { 0xF40C };
         TEST_ASSERT_TRUE(rig.tester.add_job(0, 0x7E0, dids, 1));
         rig.responder.add_latency_us(1000);
@@ -383,8 +391,9 @@ namespace
     {
         for (uint8_t n : { 3, 6 })
         {
-            Rig rig;
-            const uint16_t dids[] = { 0xF40C, 0xF405, 0x206E, 0x437C, 0xF411, 0x3E70 };
+            Rig            rig;
+            const uint16_t dids[]
+                = { 0xF40C, 0xF405, 0x206E, 0x437C, 0xF411, 0x3E70 };
             TEST_ASSERT_TRUE(rig.tester.add_job(0, 0x7E0, dids, n));
             rig.tester.set_flow_control(3, 0);
 
@@ -407,7 +416,7 @@ namespace
 
     void test_tester_times_out_on_silence_and_carries_on()
     {
-        Rig rig;
+        Rig            rig;
         const uint16_t dids[] = { 0xF40C };
         rig.tester.add_job(0, 0x7E0, dids, 1);
         rig.tester.set_timeout_ms(20);
@@ -425,7 +434,7 @@ namespace
 
     void test_tester_lanes_run_concurrently()
     {
-        Rig rig;
+        Rig            rig;
         const uint16_t dids[] = { 0xF40C };
         rig.tester.add_job(0, 0x7E0, dids, 1);
         rig.tester.add_job(1, 0x7E1, dids, 1);
@@ -444,14 +453,15 @@ namespace
         /**
          * ~5.5 ms an exchange per lane; two lanes in parallel double it.
          */
-        TEST_ASSERT_GREATER_OR_EQUAL_UINT32(34, rig.tester.counters().exchanges);
+        TEST_ASSERT_GREATER_OR_EQUAL_UINT32(34,
+                                            rig.tester.counters().exchanges);
     }
 
     void test_log_records_both_directions_and_counts_drops()
     {
-        Wire       wire;
-        FakeBus    bus { wire, 0, -1 };
-        BenchFrame small[4];
+        Wire        wire;
+        FakeBus     bus { wire, 0, -1 };
+        BenchFrame  small[4];
         BenchEngine engine { bus, small, 4 };
         engine.clear();
         engine.add_module(0x7E0, 0x7E8);
@@ -482,8 +492,12 @@ namespace
     }
 } // namespace
 
-void setUp() {}
-void tearDown() {}
+void setUp()
+{
+}
+void tearDown()
+{
+}
 
 int main()
 {

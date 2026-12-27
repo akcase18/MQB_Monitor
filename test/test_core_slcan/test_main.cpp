@@ -231,11 +231,11 @@ namespace
         send(session, "O");
         port.clear_output();
 
-        send(session, "t7E");         /* no dlc */
-        send(session, "t7EG100");     /* bad id hex */
-        send(session, "t7E09");       /* dlc > 8 */
-        send(session, "t7E03AABB");   /* short payload */
-        send(session, "t7E01ZZ");     /* bad payload hex */
+        send(session, "t7E");       /* no dlc */
+        send(session, "t7EG100");   /* bad id hex */
+        send(session, "t7E09");     /* dlc > 8 */
+        send(session, "t7E03AABB"); /* short payload */
+        send(session, "t7E01ZZ");   /* bad payload hex */
 
         TEST_ASSERT_EQUAL_STRING("\a\a\a\a\a", port.out);
         TEST_ASSERT_EQUAL(0, port.transmits);
@@ -289,8 +289,12 @@ namespace
     }
 } // namespace
 
-void setUp() {}
-void tearDown() {}
+void setUp()
+{
+}
+void tearDown()
+{
+}
 
 int main()
 {

@@ -207,7 +207,7 @@ bool DashS3CanBus::receive(CanFrame &out)
 
 CanBusStats DashS3CanBus::bus_stats() const
 {
-    CanBusStats out;
+    CanBusStats        out;
     twai_status_info_t status;
     if (!started_ || twai_get_status_info(&status) != ESP_OK)
     {

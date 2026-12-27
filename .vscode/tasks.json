@@ -142,6 +142,49 @@
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": [],
       "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    },
+    // clang-format tasks: every C/C++ file git knows about (tracked plus new
+    // untracked, minus .gitignore'd and submodules), with .clang-format-ignore
+    // honored by clang-format itself. Uses the clang-format bundled with the
+    // C/C++ extension so the result matches Format Document / format-on-save;
+    // Apple's Command Line Tools copy is an older major and formats
+    // differently. Falls back to whatever clang-format is on PATH.
+    {
+      "label": "Format: clang-format all C/C++ files",
+      "detail": "Rewrites files in place (clang-format -i)",
+      "type": "process",
+      "command": "/bin/bash",
+      "args": [
+        "-c",
+        "set -eo pipefail; CF=$(ls -d \"$HOME\"/.vscode/extensions/ms-vscode.cpptools-*/LLVM/bin/clang-format 2>/dev/null | sort -V | tail -1); CF=${CF:-$(command -v clang-format)}; [ -n \"$CF\" ] || { echo 'clang-format not found' >&2; exit 1; }; \"$CF\" --version; git ls-files -z --cached --others --exclude-standard -- '*.c' '*.cc' '*.cpp' '*.h' '*.hpp' '*.tpp' '*.ino' | xargs -0 \"$CF\" -i --verbose"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "Format: check C/C++ files (dry run)",
+      "detail": "Lists violations in the Problems panel without changing anything",
+      "type": "process",
+      "command": "/bin/bash",
+      "args": [
+        "-c",
+        "set -eo pipefail; CF=$(ls -d \"$HOME\"/.vscode/extensions/ms-vscode.cpptools-*/LLVM/bin/clang-format 2>/dev/null | sort -V | tail -1); CF=${CF:-$(command -v clang-format)}; [ -n \"$CF\" ] || { echo 'clang-format not found' >&2; exit 1; }; \"$CF\" --version; git ls-files -z --cached --others --exclude-standard -- '*.c' '*.cc' '*.cpp' '*.h' '*.hpp' '*.tpp' '*.ino' | xargs -0 \"$CF\" --dry-run -Werror"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": {
+        "owner": "clang-format",
+        "fileLocation": ["relative", "${workspaceFolder}"],
+        "pattern": {
+          "regexp": "^(.*):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      },
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
     }
   ],
   "inputs": [

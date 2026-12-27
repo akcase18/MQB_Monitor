@@ -69,9 +69,9 @@ namespace remote::server
              * Teensy for the same reason as FrameReader::buf_ (DMAMEM
              * needs static storage duration; only one RemoteConfigLink is
              * ever alive in the real app); a LazyBuffer on the ESP32, so
-             * it sits in PSRAM on the S3. Always fully overwritten up to the returned length before
-             * being read, so it doesn't need DMAMEM's .bss.dma section to
-             * guarantee zero-initialization at startup.
+             * it sits in PSRAM on the S3. Always fully overwritten up to the
+             * returned length before being read, so it doesn't need DMAMEM's
+             * .bss.dma section to guarantee zero-initialization at startup.
              */
 #if defined(ARDUINO_ARCH_ESP32)
             LazyBuffer<uint8_t, protocol::FRAME_MAX_PAYLOAD> resp_payload_;

@@ -39,8 +39,8 @@ namespace
      * render time. So any inbound frame bigger than 64 bytes outruns the
      * drain and is shredded mid-flight: the CRC fails and the frame is
      * dropped with no error anywhere. REQ_APPLY_CONFIG/REQ_PREVIEW_CONFIG
-     * are the only large inbound frames, which is why WiFi and page loads worked while applying
-     * config silently did nothing.
+     * are the only large inbound frames, which is why WiFi and page loads
+     * worked while applying config silently did nothing.
      *
      * TX: RESP_STATE alone can exceed 1200 bytes. write() blocks until the
      * ring has room, so a 40-byte ring stalls loop() for most of the ~104ms

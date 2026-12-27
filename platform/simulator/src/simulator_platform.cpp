@@ -24,9 +24,9 @@
 Platform &platform_get()
 {
     static Platform s_platform {
-        SimulatorCanBus::instance(), SimulatorDisplay::instance(),
-        SimulatorTouch::instance(),  SimulatorConfigStore::instance(),
-        SimulatorClock::instance(),  SimulatorRelay::instance(),
+        SimulatorCanBus::instance(),  SimulatorDisplay::instance(),
+        SimulatorTouch::instance(),   SimulatorConfigStore::instance(),
+        SimulatorClock::instance(),   SimulatorRelay::instance(),
         SimulatorStorage::instance(),
     };
     return s_platform;

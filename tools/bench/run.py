@@ -354,6 +354,18 @@ def cmd_listen(args: argparse.Namespace) -> None:
 # -- CLI ----------------------------------------------------------------------
 
 
+def keep_awake() -> None:
+    """Holds off macOS idle sleep until this process exits. A 1F run lost
+    5.6 minutes of v4's frame log to the Mac sleeping on battery: nothing
+    read the USB stream, and time.monotonic() stood still, so the capture
+    also ran long."""
+    if sys.platform == "darwin":
+        import os
+        import subprocess
+
+        subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -403,6 +415,7 @@ def main() -> None:
 
     args = p.parse_args()
     RESULTS.mkdir(exist_ok=True)
+    keep_awake()
     try:
         args.func(args)
     except LinkError as exc:

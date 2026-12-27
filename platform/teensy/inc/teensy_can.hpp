@@ -11,7 +11,9 @@ class TeensyCanBus : public ICanBus
     public:
         static TeensyCanBus &instance();
 
-        bool begin(uint32_t rx_id_lo, uint32_t rx_id_hi, uint32_t baud) override;
+        bool begin(uint32_t rx_id_lo,
+                   uint32_t rx_id_hi,
+                   uint32_t baud) override;
         bool send(const CanFrame &frame) override;
         bool receive(CanFrame &out) override;
 
@@ -21,7 +23,9 @@ class TeensyCanBus : public ICanBus
         bool       sniff_send(const SniffFrame &frame) override;
         SniffStats sniff_stats() const override;
 
-        bool     bench_begin(uint32_t baud, bool listen_only, IBenchSink *sink) override;
+        bool     bench_begin(uint32_t    baud,
+                             bool        listen_only,
+                             IBenchSink *sink) override;
         void     bench_end() override;
         bool     bench_send(const CanFrame &frame) override;
         uint32_t bench_micros() const override;

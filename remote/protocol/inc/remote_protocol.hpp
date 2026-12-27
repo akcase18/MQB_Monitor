@@ -77,8 +77,8 @@ namespace remote::protocol
         RESP_STATE        = 0x02, /* Teensy -> C3 */
         REQ_APPLY_CONFIG  = 0x03, /* C3 -> Teensy */
         RESP_APPLY_RESULT = 0x04, /* Teensy -> C3 */
-        RESP_ERROR
-        = 0x05, /* Teensy -> C3, fallback for malformed/unknown REQ_* */
+        RESP_ERROR = 0x05, /* Teensy -> C3, fallback for malformed/unknown REQ_*
+                            */
         /**
          * REQ_APPLY_CONFIG's payload, then a u16 count and that many f32
          * values (metric, one per catalog signal, NaN = no value) for the
@@ -288,7 +288,7 @@ namespace remote::protocol
              */
             static uint8_t buf_[FRAME_MAX_PAYLOAD];
 #endif
-            DecodedFrame   frame_ {};
+            DecodedFrame frame_ {};
     };
 
     /*==========================================================================
@@ -311,15 +311,15 @@ namespace remote::protocol
              * Bit 0: the horizontal layout turned 180 degrees, bit 1: the
              * vertical one (Settings::flipped_horizontal/_vertical).
              */
-            uint8_t  flips            = 0;
+            uint8_t flips = 0;
             /**
              * core::BrightnessMode: 0=Day, 1=Night, 2=Auto.
              */
-            uint8_t  brightness_mode  = 0;
+            uint8_t brightness_mode = 0;
             /**
              * Settings::auto_brightness_pct, 0-100 (50 = no shift).
              */
-            uint8_t  auto_brightness  = 0;
+            uint8_t auto_brightness = 0;
     };
     uint8_t       *encode_settings(uint8_t *p, const SettingsWire &v);
     const uint8_t *decode_settings(const uint8_t *p, SettingsWire &out);
@@ -344,12 +344,12 @@ namespace remote::protocol
              * SignalSpec::cycle_time_ms: how often the dash asks for it,
              * which is the fastest it can log.
              */
-            uint16_t cycle_time_ms       = 0;
+            uint16_t cycle_time_ms = 0;
             /**
              * Request CAN id of the module its first request goes to
              * (0x7E0 engine, ...), for grouping on the phone page.
              */
-            uint16_t module_tx           = 0;
+            uint16_t module_tx = 0;
     };
     uint8_t       *encode_signal_catalog_entry(uint8_t                      *p,
                                                const SignalCatalogEntryWire &v);
@@ -391,11 +391,11 @@ namespace remote::protocol
 
     struct OtaBeginWire
     {
-            uint32_t total_bytes                = 0;
+            uint32_t total_bytes               = 0;
             char     version[WIRE_VERSION_LEN] = "";
     };
     constexpr uint16_t OTA_BEGIN_BYTES = 4 + WIRE_VERSION_LEN;
-    uint8_t       *encode_ota_begin(uint8_t *p, const OtaBeginWire &v);
-    const uint8_t *decode_ota_begin(const uint8_t *p, OtaBeginWire &out);
+    uint8_t           *encode_ota_begin(uint8_t *p, const OtaBeginWire &v);
+    const uint8_t     *decode_ota_begin(const uint8_t *p, OtaBeginWire &out);
 
 } // namespace remote::protocol

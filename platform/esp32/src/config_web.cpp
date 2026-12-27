@@ -13,7 +13,7 @@ namespace esp32
          * Not on the loopTask stack, same reasoning as RelayLink's
          * frame_scratch_. Only one handler runs at a time.
          */
-        LazyBuffer<uint8_t, protocol::FRAME_MAX_PAYLOAD> s_bytes;
+        LazyBuffer<uint8_t, protocol::FRAME_MAX_PAYLOAD>      s_bytes;
         LazyBuffer<char, 2 * protocol::FRAME_MAX_PAYLOAD + 1> s_hex;
 
         void to_hex(const uint8_t *bytes, size_t len, char *out)

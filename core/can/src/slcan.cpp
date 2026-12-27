@@ -53,7 +53,9 @@ namespace core
          * just under a 32 KB ITCM block boundary (see main.cpp's
          * pump_sniff()).
          */
-        FLASHMEM size_t encode(const SniffFrame &frame, bool timestamps, char *out)
+        FLASHMEM size_t encode(const SniffFrame &frame,
+                               bool              timestamps,
+                               char             *out)
         {
             size_t n   = 0;
             bool   ext = (frame.flags & SNIFF_FLAG_EXTENDED) != 0;
@@ -144,8 +146,9 @@ namespace core
          * Ignored (but ACKed) in listen-only so python-can's periodic
          * keep-alives can't fault the bus.
          */
-        FLASHMEM void
-        Session::handle_transmit(const char *line, size_t len, bool ext)
+        FLASHMEM void Session::handle_transmit(const char *line,
+                                               size_t      len,
+                                               bool        ext)
         {
             uint8_t id_chars = ext ? 8 : 3;
             size_t  min_len  = 1u + id_chars + 1u; /* kind + id + dlc */
@@ -175,7 +178,7 @@ namespace core
                 return;
             }
 
-            SniffFrame frame{};
+            SniffFrame frame {};
             frame.id         = id;
             frame.len        = static_cast<uint8_t>(dlc);
             frame.flags      = ext ? SNIFF_FLAG_EXTENDED : 0;

@@ -57,9 +57,9 @@ namespace core
 
             /**
              * Feeds one UDS response into the store: every catalog request
-             * to module `ecu` matching (byte1, byte2) reads its own field out of `payload`
-             * (uds_decode_field()) and applies its offset/scale -- so one
-             * response can update several signals -- and once all of a
+             * to module `ecu` matching (byte1, byte2) reads its own field out
+             * of `payload` (uds_decode_field()) and applies its offset/scale --
+             * so one response can update several signals -- and once all of a
              * signal's requests have reported, recomputes it via
              * SignalSpec::transform. A request whose field the payload is
              * too short for is left as it was.

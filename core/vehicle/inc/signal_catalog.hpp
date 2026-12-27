@@ -137,7 +137,7 @@ namespace core
     /**
      * Both synced by tools/gen_catalog.py.
      */
-    inline constexpr size_t SIGNAL_CATALOG_COUNT = 50;
+    inline constexpr size_t SIGNAL_CATALOG_COUNT  = 50;
     inline constexpr size_t INTERNAL_SIGNAL_COUNT = 1;
     inline constexpr size_t SIGNAL_TABLE_COUNT
         = SIGNAL_CATALOG_COUNT + INTERNAL_SIGNAL_COUNT;

@@ -13,8 +13,8 @@
 
 namespace
 {
-    constexpr uint8_t  FT6236_I2C_ADDR      = 0x38;
-    constexpr uint8_t  FT6236_REG_TD_STATUS = 0x02;
+    constexpr uint8_t FT6236_I2C_ADDR      = 0x38;
+    constexpr uint8_t FT6236_REG_TD_STATUS = 0x02;
 
     /**
      * Touch-detection threshold: how hard a press has to be before the
@@ -42,11 +42,11 @@ namespace
     constexpr uint8_t  RST_PIN              = 33;
     constexpr uint32_t RESET_LOW_MS         = 10;
     constexpr uint32_t RESET_SETTLE_MS      = 300; /* conservative --
-                                                      * datasheet only
-                                                      * confirms Trst >
-                                                      * 5ms low, not the
-                                                      * post-release
-                                                      * settle time */
+                                                    * datasheet only
+                                                    * confirms Trst >
+                                                    * 5ms low, not the
+                                                    * post-release
+                                                    * settle time */
 
     /**
      * The panel's LONG edge, and the full span of the controller's raw Y
@@ -72,7 +72,7 @@ TeensyCapTouch &TeensyCapTouch::instance()
 }
 
 void TeensyCapTouch::set_orientation(DisplayOrientation orientation,
-                                    bool               flipped)
+                                     bool               flipped)
 {
     orientation_ = orientation;
     flipped_     = flipped;
@@ -135,10 +135,11 @@ void TeensyCapTouch::begin()
         uint8_t after = 0;
         if (read_reg(FT6236_REG_THRESHOLD, after))
         {
-            Serial.printf("FT6236 threshold set to 0x%02X, reads back 0x%02X%s\n",
-                          FT6236_THRESHOLD,
-                          after,
-                          after == FT6236_THRESHOLD ? "" : "  <-- MISMATCH");
+            Serial.printf(
+                "FT6236 threshold set to 0x%02X, reads back 0x%02X%s\n",
+                FT6236_THRESHOLD,
+                after,
+                after == FT6236_THRESHOLD ? "" : "  <-- MISMATCH");
         }
     }
 }
@@ -149,9 +150,9 @@ bool TeensyCapTouch::read(TouchPoint &out)
     Wire.beginTransmission(FT6236_I2C_ADDR);
     Wire.write(FT6236_REG_TD_STATUS);
     bool ok = Wire.endTransmission(false) == 0
-           && Wire.requestFrom(FT6236_I2C_ADDR,
-                                static_cast<uint8_t>(sizeof(buf)))
-                  == sizeof(buf);
+              && Wire.requestFrom(FT6236_I2C_ADDR,
+                                  static_cast<uint8_t>(sizeof(buf)))
+                     == sizeof(buf);
 
     bool pressed = false;
     if (ok)

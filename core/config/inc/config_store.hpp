@@ -100,7 +100,7 @@ namespace core
             /**
              * Storage still holds a newer firmware's config (see load()).
              */
-            bool          stored_is_newer_ = false;
+            bool stored_is_newer_ = false;
     };
 
 } // namespace core

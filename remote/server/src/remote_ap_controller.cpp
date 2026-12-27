@@ -52,7 +52,7 @@ namespace remote::server
         snprintf(wire.ssid, sizeof(wire.ssid), "%s", ssid_);
 
         uint8_t  payload[sizeof(ApEnableWire::ssid)
-                        + sizeof(ApEnableWire::password)];
+                         + sizeof(ApEnableWire::password)];
         uint8_t *end = protocol::encode_ap_enable(payload, wire);
         link_.send_command(MsgType::CMD_AP_ENABLE,
                            payload,

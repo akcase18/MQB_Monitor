@@ -114,7 +114,7 @@ namespace
                           const uint8_t *payload,
                           uint8_t        len)
     {
-        auto *c  = static_cast<Captured *>(ctx);
+        auto *c = static_cast<Captured *>(ctx);
         c->calls++;
         c->ecu   = ecu;
         c->byte1 = byte1;
@@ -512,13 +512,11 @@ void test_unit_convert_round_trips()
      * threshold was silently compared/edited against its metric value —
      * to_imperial(to_metric(x)) must return x for every convertible type.
      */
-    const core::UnitType types[] = { core::UnitType::Pressure,
-                                     core::UnitType::Speed,
-                                     core::UnitType::Temp,
-                                     core::UnitType::Torque,
-                                     core::UnitType::Volume,
-                                     core::UnitType::Length,
-                                     core::UnitType::TempDelta };
+    const core::UnitType types[]
+        = { core::UnitType::Pressure, core::UnitType::Speed,
+            core::UnitType::Temp,     core::UnitType::Torque,
+            core::UnitType::Volume,   core::UnitType::Length,
+            core::UnitType::TempDelta };
     for (core::UnitType type : types)
     {
         float metric     = 42.0f;
@@ -567,8 +565,8 @@ void test_uds_decode_field_matches_the_monitor()
     const uint8_t n[] = { 0xF8, 0xFF, 0x12 };
     le.is_signed      = true;
     TEST_ASSERT_EQUAL_FLOAT(-8.0f, decoded(n, 3, le));
-    le                = field(1, 2);
-    le.little_endian  = true;
+    le               = field(1, 2);
+    le.little_endian = true;
     TEST_ASSERT_EQUAL_FLOAT(4863.0f, decoded(n, 3, le)); /* 0x12FF */
 
     float out = 0.0f;
@@ -604,9 +602,9 @@ void test_uds_client_passes_the_whole_payload()
 
 void test_store_reads_each_request_field_and_skips_short_payloads()
 {
-    core::SignalStore       store;
-    const core::SignalSpec &spec = core::SIGNAL_CATALOG[0]; // Cool Temp
-    const core::UdsRequestSpec &req = spec.requests[0];
+    core::SignalStore           store;
+    const core::SignalSpec     &spec = core::SIGNAL_CATALOG[0]; // Cool Temp
+    const core::UdsRequestSpec &req  = spec.requests[0];
 
     /**
      * Auto field on a 3-byte payload: s16 from the first two bytes.
@@ -626,8 +624,12 @@ void test_store_reads_each_request_field_and_skips_short_payloads()
     /**
      * The same DID from another module is a different value.
      */
-    store.on_uds_response(
-        static_cast<uint8_t>(req.ecu + 1), req.byte1, req.byte2, payload, 3, 11);
+    store.on_uds_response(static_cast<uint8_t>(req.ecu + 1),
+                          req.byte1,
+                          req.byte2,
+                          payload,
+                          3,
+                          11);
     TEST_ASSERT_EQUAL_UINT32(7, store.get(spec.id).last_update_ms);
 }
 
@@ -649,16 +651,17 @@ void test_internal_signal_is_compiled_but_not_offered()
     for (size_t i = 0; i < core::SIGNAL_CATALOG_COUNT; i++)
     {
         uint16_t id = core::SIGNAL_CATALOG[i].id;
-        TEST_ASSERT_EQUAL_INT(static_cast<int>(i), core::signal_catalog_find(id));
+        TEST_ASSERT_EQUAL_INT(static_cast<int>(i),
+                              core::signal_catalog_find(id));
         TEST_ASSERT_EQUAL_INT(static_cast<int>(i), core::signal_table_find(id));
     }
 }
 
 void test_store_decodes_an_internal_signal()
 {
-    core::SignalStore           store;
-    const core::SignalSpec     &spec = core::SIGNAL_CATALOG[
-        core::signal_table_find(core::AutoBrightness::DIM_SIGNAL_ID)];
+    core::SignalStore       store;
+    const core::SignalSpec &spec = core::SIGNAL_CATALOG[core::signal_table_find(
+        core::AutoBrightness::DIM_SIGNAL_ID)];
     const core::UdsRequestSpec &req = spec.requests[0];
 
     /**
@@ -835,10 +838,8 @@ void test_auto_brightness_snaps_while_dark()
 
 void test_enum_label_lookup()
 {
-    static const core::EnumEntry gears[] = { { 0, "1st" },
-                                             { 1, "2nd" },
-                                             { 8, "Shifting" },
-                                             { -1, "Fault" } };
+    static const core::EnumEntry gears[]
+        = { { 0, "1st" }, { 1, "2nd" }, { 8, "Shifting" }, { -1, "Fault" } };
     core::SignalSpec spec {};
     spec.unit_type        = core::UnitType::Enum;
     spec.enum_entries     = gears;
@@ -876,10 +877,13 @@ void test_new_units_convert_and_label()
      * A temperature DIFFERENCE scales but has no +32.
      */
     TEST_ASSERT_FLOAT_WITHIN(
-        1e-5f, 18.0f, core::unit_convert_to_imperial(UnitType::TempDelta, 10.0f));
+        1e-5f,
+        18.0f,
+        core::unit_convert_to_imperial(UnitType::TempDelta, 10.0f));
     TEST_ASSERT_EQUAL_STRING("in", core::unit_label(UnitType::Length, false));
     TEST_ASSERT_EQUAL_STRING("V", core::unit_label(UnitType::Voltage, true));
-    TEST_ASSERT_EQUAL_STRING("lx", core::unit_label(UnitType::Illuminance, true));
+    TEST_ASSERT_EQUAL_STRING("lx",
+                             core::unit_label(UnitType::Illuminance, true));
     TEST_ASSERT_EQUAL_UINT8(2, core::unit_decimals(UnitType::Length, false));
     TEST_ASSERT_EQUAL_UINT8(2, core::unit_decimals(UnitType::Voltage, true));
     TEST_ASSERT_EQUAL_UINT8(1, core::unit_decimals(UnitType::Current, true));
@@ -945,7 +949,8 @@ void test_uds_client_reassembles_a_multi_frame_answer()
     TEST_ASSERT_EQUAL_UINT8(1, got.ecu);
     TEST_ASSERT_EQUAL_HEX8(0x18, got.byte1);
     TEST_ASSERT_EQUAL_UINT8(9, got.len);
-    const uint8_t want[] = { 0x01, 0x0C, 0x9E, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55 };
+    const uint8_t want[]
+        = { 0x01, 0x0C, 0x9E, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55 };
     TEST_ASSERT_EQUAL_HEX8_ARRAY(want, got.payload, 9);
 }
 
@@ -1033,7 +1038,8 @@ void test_poller_waits_through_a_multi_frame_answer_but_not_forever()
         }
     }
     const core::SignalSpec &spec = core::SIGNAL_CATALOG[fastest];
-    TEST_ASSERT_TRUE(spec.cycle_time_ms < core::SignalPoller::RESPONSE_TIMEOUT_MS);
+    TEST_ASSERT_TRUE(spec.cycle_time_ms
+                     < core::SignalPoller::RESPONSE_TIMEOUT_MS);
 
     poller.set_active(&spec.id, 1);
     poller.tick();
@@ -1046,7 +1052,8 @@ void test_poller_waits_through_a_multi_frame_answer_but_not_forever()
     const core::UdsRequestSpec &req = spec.requests[0];
     const uint8_t first[] = { 0x10, 0x0A, 0x62, req.byte1, req.byte2, 1, 2, 3 };
     bus.push(first, sizeof(first));
-    run_loop(clock, client, poller, core::SignalPoller::RESPONSE_TIMEOUT_MS + 50);
+    run_loop(
+        clock, client, poller, core::SignalPoller::RESPONSE_TIMEOUT_MS + 50);
     TEST_ASSERT_EQUAL_UINT8(2, bus.sent_count); /* the request + one FC */
 
     /**
@@ -1067,11 +1074,10 @@ void test_signal_catalog_names_are_unique()
     {
         for (size_t k = i + 1; k < core::SIGNAL_CATALOG_COUNT; k++)
         {
-            TEST_ASSERT_TRUE_MESSAGE(
-                strcmp(core::SIGNAL_CATALOG[i].name,
-                       core::SIGNAL_CATALOG[k].name)
-                    != 0,
-                core::SIGNAL_CATALOG[i].name);
+            TEST_ASSERT_TRUE_MESSAGE(strcmp(core::SIGNAL_CATALOG[i].name,
+                                            core::SIGNAL_CATALOG[k].name)
+                                         != 0,
+                                     core::SIGNAL_CATALOG[i].name);
         }
     }
 }
@@ -1433,8 +1439,10 @@ void test_poller_serves_priority_signals_first_when_the_ecu_cannot_keep_up()
 
     run_loop(clock, client, poller, 3000);
 
-    uint16_t speed  = ecu.responses_for(did::ENGINE_SPEED[0], did::ENGINE_SPEED[1]);
-    uint16_t torque = ecu.responses_for(did::ENGINE_TORQUE[0], did::ENGINE_TORQUE[1]);
+    uint16_t speed
+        = ecu.responses_for(did::ENGINE_SPEED[0], did::ENGINE_SPEED[1]);
+    uint16_t torque
+        = ecu.responses_for(did::ENGINE_TORQUE[0], did::ENGINE_TORQUE[1]);
     uint16_t throttle = ecu.responses_for(did::THROTTLE[0], did::THROTTLE[1]);
     uint16_t int_pres = ecu.responses_for(did::INT_PRES[0], did::INT_PRES[1]);
 
@@ -1730,7 +1738,8 @@ int main(int argc, char **argv)
     RUN_TEST(test_poller_deduplicates_a_shared_did);
     RUN_TEST(test_poller_serves_every_signal_when_the_ecu_cannot_keep_up);
     RUN_TEST(test_poller_does_not_starve_a_slow_signal_behind_fast_ones);
-    RUN_TEST(test_poller_serves_priority_signals_first_when_the_ecu_cannot_keep_up);
+    RUN_TEST(
+        test_poller_serves_priority_signals_first_when_the_ecu_cannot_keep_up);
     RUN_TEST(test_poller_still_serves_a_background_signal_the_panels_crowd_out);
     RUN_TEST(test_poller_recovers_from_an_unanswered_did);
     RUN_TEST(test_poller_treats_a_rejection_as_the_end_of_a_request);

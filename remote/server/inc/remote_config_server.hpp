@@ -137,10 +137,10 @@ namespace remote::server
              * REQ_PREVIEW_CONFIG/REQ_APPLY_CONFIG/REQ_REVERT_PREVIEW --
              * everything that answers with a RESP_APPLY_RESULT.
              */
-            protocol::ApplyResult
-            handle_config_change(protocol::MsgType req_type,
-                                 const uint8_t    *payload,
-                                 uint16_t          len);
+            protocol::ApplyResult handle_config_change(
+                protocol::MsgType req_type,
+                const uint8_t    *payload,
+                uint16_t          len);
             /**
              * Validates `payload` as a whole batch and, only if all of
              * it passes, writes it into the live config. Shared by

@@ -1705,18 +1705,20 @@ namespace
      * Upper bounds, in microseconds, of LOOPSTATS' loop-period histogram
      * buckets; the last bucket is everything past the final bound.
      */
-    constexpr uint32_t LOOP_BUCKET_US[] = { 1000, 2000, 5000, 10000, 20000, 50000, 100000 };
-    constexpr uint8_t  LOOP_BUCKETS     = sizeof(LOOP_BUCKET_US) / sizeof(LOOP_BUCKET_US[0]) + 1;
+    constexpr uint32_t LOOP_BUCKET_US[]
+        = { 1000, 2000, 5000, 10000, 20000, 50000, 100000 };
+    constexpr uint8_t LOOP_BUCKETS
+        = sizeof(LOOP_BUCKET_US) / sizeof(LOOP_BUCKET_US[0]) + 1;
 
     struct LoopStats
     {
-            uint32_t since_ms                = 0;
-            uint32_t loops                   = 0;
-            uint32_t last_start_us           = 0;
-            uint32_t period_max_us           = 0;
-            uint32_t sched_max_us            = 0;
-            uint32_t lvgl_max_us             = 0;
-            uint32_t buckets[LOOP_BUCKETS]   = {};
+            uint32_t    since_ms              = 0;
+            uint32_t    loops                 = 0;
+            uint32_t    last_start_us         = 0;
+            uint32_t    period_max_us         = 0;
+            uint32_t    sched_max_us          = 0;
+            uint32_t    lvgl_max_us           = 0;
+            uint32_t    buckets[LOOP_BUCKETS] = {};
             CanBusStats can_base {};
     };
 
@@ -1799,7 +1801,8 @@ namespace
         for (uint8_t i = 0; i < poller.request_count(); i++)
         {
             core::SignalPoller::EntryStats e = poller.entry_stats(i);
-            uint16_t tx_id = e.ecu < core::UDS_ECU_COUNT ? core::UDS_ECUS[e.ecu].tx_id : 0;
+            uint16_t                       tx_id
+                = e.ecu < core::UDS_ECU_COUNT ? core::UDS_ECUS[e.ecu].tx_id : 0;
             snprintf(line,
                      sizeof(line),
                      ENTRY,
@@ -1984,10 +1987,28 @@ namespace
      */
     uint32_t s_sniff_host_ms = 0;
 
+    /**
+     * Sends whatever is buffered for the host now. Teensy 4's USB serial
+     * otherwise relies on a one-shot 75 us flush timer, and
+     * availableForWrite() blocks that timer while it runs; a timer that
+     * fires then gives up without re-arming, so the bytes sit until the
+     * next write. pump_bench()/pump_sniff() poll availableForWrite() every
+     * pass, so in bench mode a reply could wait seconds for the host's
+     * next command. The callee is already linked (ITCM); a call from here
+     * adds only a flash veneer.
+     */
+    FLASHMEM void usb_push()
+    {
+    #if defined(PLATFORM_TEENSY)
+        Serial.send_now();
+    #endif
+    }
+
     FLASHMEM void usb_reply(const char *text)
     {
         Serial.print(text);
         Serial.write(core::slcan::CR);
+        usb_push();
     }
 
     /**
@@ -1999,7 +2020,7 @@ namespace
         usb_reply(suffix);
     }
 
-#if HAS_CAN_BENCH
+    #if HAS_CAN_BENCH
     /*==========================================================================
      * Bench mode -- the v4 dash as THROUGHPUT_TEST_PLAN.md's instrument
      *
@@ -2142,7 +2163,8 @@ namespace
         s_bench_sink.engine = s_bench;
 
         bool listen_only = role == core::bench::Role::Listen;
-        if (!platform_get().can.bench_begin(BENCH_BAUD, listen_only, &s_bench_sink))
+        if (!platform_get().can.bench_begin(
+                BENCH_BAUD, listen_only, &s_bench_sink))
         {
             bench_halt();
             return false;
@@ -2203,7 +2225,8 @@ namespace
         int         d     = 0;
         while ((d = bench_digit(*p, base)) >= 0)
         {
-            value = value * static_cast<uint32_t>(base) + static_cast<uint32_t>(d);
+            value = value * static_cast<uint32_t>(base)
+                    + static_cast<uint32_t>(d);
             p++;
         }
         if (p == start || (*p != ' ' && *p != '\0'))
@@ -2239,7 +2262,8 @@ namespace
         {
             return bench_number(p, 16, a) && bench_number(p, 16, b)
                    && bench_at_end(p)
-                   && e.add_module(static_cast<uint16_t>(a), static_cast<uint16_t>(b));
+                   && e.add_module(static_cast<uint16_t>(a),
+                                   static_cast<uint16_t>(b));
         }
         if (strcmp(word, "BD") == 0)
         {
@@ -2301,7 +2325,8 @@ namespace
             {
                 return false;
             }
-            e.set_flow_control(static_cast<uint8_t>(a), static_cast<uint8_t>(b));
+            e.set_flow_control(static_cast<uint8_t>(a),
+                               static_cast<uint8_t>(b));
             return true;
         }
         if (strcmp(word, "BT") == 0 || strcmp(word, "BGAP") == 0)
@@ -2440,12 +2465,11 @@ namespace
         }
         else if (strcmp(line, "BS") == 0)
         {
-            char which = args[0];
-            core::bench::Role role
-                = which == 'R'   ? core::bench::Role::Responder
-                  : which == 'T' ? core::bench::Role::Tester
-                  : which == 'L' ? core::bench::Role::Listen
-                                 : core::bench::Role::Idle;
+            char              which = args[0];
+            core::bench::Role role = which == 'R' ? core::bench::Role::Responder
+                                     : which == 'T' ? core::bench::Role::Tester
+                                     : which == 'L' ? core::bench::Role::Listen
+                                                    : core::bench::Role::Idle;
             ok = role != core::bench::Role::Idle && args[1] == '\0'
                  && bench_start(role);
         }
@@ -2476,17 +2500,21 @@ namespace
         }
 
         core::bench::BenchFrame f;
+        bool                    wrote = false;
         while (Serial.availableForWrite() >= static_cast<int>(BENCH_LINE_MAX)
                && s_bench->read_log(f))
         {
+            wrote = true;
             char line[BENCH_LINE_MAX];
             int  n = snprintf(line,
-                             sizeof(line),
-                             HEAD,
-                             (unsigned long)f.t_us,
-                             f.dir == core::bench::DIR_TX ? 'T' : 'R',
-                             (unsigned long)f.id);
-            for (uint8_t i = 0; i < f.len && n < static_cast<int>(BENCH_LINE_MAX) - 3; i++)
+                              sizeof(line),
+                              HEAD,
+                              (unsigned long)f.t_us,
+                              f.dir == core::bench::DIR_TX ? 'T' : 'R',
+                              (unsigned long)f.id);
+            for (uint8_t i = 0;
+                 i < f.len && n < static_cast<int>(BENCH_LINE_MAX) - 3;
+                 i++)
             {
                 static const char HEX_DIGITS[] PROGMEM = "0123456789ABCDEF";
                 line[n++] = HEX_DIGITS[f.data[i] >> 4];
@@ -2494,6 +2522,10 @@ namespace
             }
             line[n++] = core::slcan::CR;
             Serial.write(reinterpret_cast<const uint8_t *>(line), n);
+        }
+        if (wrote)
+        {
+            usb_push();
         }
     }
 
@@ -2521,7 +2553,7 @@ namespace
         s_bench_rate_ms     = now;
         s_bench_rate_frames = frames;
     }
-#endif
+    #endif
 
     FLASHMEM void close_sniff_popup()
     {
@@ -2547,7 +2579,7 @@ namespace
         Composition &app = composition();
 
         const char *title = "CAN Sniffer";
-#if HAS_CAN_BENCH
+    #if HAS_CAN_BENCH
         if (s_usb_mode == UsbMode::Bench)
         {
             if (!bench_enter())
@@ -2559,7 +2591,7 @@ namespace
             s_bench_rate_frames = 0;
             title               = "CAN Bench";
         }
-#endif
+    #endif
 
         close_sniff_popup();
         s_sniff_session.reset();
@@ -2567,7 +2599,8 @@ namespace
         s_sniff_rate_ms = platform_get().clock.millis();
         s_sniff_rate_rx = 0;
 
-        app.sniffer_screen.create(runtime_theme(), sniff_stop_cb, nullptr, title);
+        app.sniffer_screen.create(
+            runtime_theme(), sniff_stop_cb, nullptr, title);
         lv_screen_load(app.sniffer_screen.screen());
 
         usb_status("OK");
@@ -2582,12 +2615,12 @@ namespace
          * the bus back exactly as begin() left it at boot; bench_end()
          * does the same for bench mode.
          */
-#if HAS_CAN_BENCH
+    #if HAS_CAN_BENCH
         if (s_usb_mode == UsbMode::Bench)
         {
             bench_exit();
         }
-#endif
+    #endif
         s_sniff_session.reset();
         s_sniff_state = SniffState::Off;
 
@@ -2743,6 +2776,7 @@ namespace
 
         ICanBus   &can = platform_get().can;
         SniffFrame frame;
+        bool       wrote = false;
         while (Serial.availableForWrite()
                    >= static_cast<int>(core::slcan::ENCODED_MAX)
                && can.sniff_read(frame))
@@ -2751,6 +2785,11 @@ namespace
             size_t n = core::slcan::encode(
                 frame, s_sniff_session.timestamps(), line);
             Serial.write(reinterpret_cast<const uint8_t *>(line), n);
+            wrote = true;
+        }
+        if (wrote)
+        {
+            usb_push();
         }
     }
 
@@ -2817,7 +2856,7 @@ namespace
             return false;
         }
 
-#if HAS_CAN_BENCH
+    #if HAS_CAN_BENCH
         if (s_usb_mode == UsbMode::Bench)
         {
             pump_bench();
@@ -2828,7 +2867,7 @@ namespace
             }
             return true;
         }
-#endif
+    #endif
 
         pump_sniff();
 
@@ -2845,11 +2884,11 @@ namespace
         bool log_cmd = len >= 3 && memcmp(cmd, "LOG", 3) == 0;
 
         bool sniff_word = len == 8 && memcmp(cmd, "SNIFF", 5) == 0;
-#if HAS_CAN_BENCH
+    #if HAS_CAN_BENCH
         bool bench_word = len == 8 && memcmp(cmd, "BENCH", 5) == 0;
-#else
+    #else
         bool bench_word = false;
-#endif
+    #endif
         UsbMode word_mode = bench_word ? UsbMode::Bench : UsbMode::Sniffer;
 
         if ((sniff_word || bench_word) && memcmp(cmd + 5, "REQ", 3) == 0)
@@ -2872,13 +2911,13 @@ namespace
             }
             Serial.write(core::slcan::CR);
         }
-#if HAS_CAN_BENCH
+    #if HAS_CAN_BENCH
         else if (s_sniff_state == SniffState::Active
                  && s_usb_mode == UsbMode::Bench)
         {
             handle_bench_command(cmd, len);
         }
-#endif
+    #endif
         else if (s_sniff_state == SniffState::Active && !log_cmd)
         {
             /**
@@ -2899,6 +2938,11 @@ namespace
         {
             Serial.write(core::slcan::BELL);
         }
+
+        /**
+         * Every reply above, BELL, BQ and SLCAN's included.
+         */
+        usb_push();
     }
 
     void poll_usb_serial()

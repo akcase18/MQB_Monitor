@@ -33,8 +33,8 @@ class SyntheticCanBus : public ICanBus
          */
         explicit SyntheticCanBus(uint32_t sends_per_step = 8,
                                  int32_t  amplitude      = 256)
-            : sends_per_step_(sends_per_step == 0 ? 1 : sends_per_step),
-              amplitude_(amplitude)
+            : sends_per_step_(sends_per_step == 0 ? 1 : sends_per_step)
+            , amplitude_(amplitude)
         {
         }
 
@@ -80,10 +80,11 @@ class SyntheticCanBus : public ICanBus
             int32_t base
                 = static_cast<int32_t>((byte1 * 173u + byte2 * 37u) % 4096u);
 
-            uint32_t phase = ((tick_++ / sends_per_step_) + byte1 + byte2) % 512u;
-            int32_t  ramp  = phase < 256u ? static_cast<int32_t>(phase)
-                                          : static_cast<int32_t>(512u - phase);
-            int32_t  drift = ((ramp - 128) * amplitude_) / 128; /* -amp..+amp */
+            uint32_t phase
+                = ((tick_++ / sends_per_step_) + byte1 + byte2) % 512u;
+            int32_t ramp  = phase < 256u ? static_cast<int32_t>(phase)
+                                         : static_cast<int32_t>(512u - phase);
+            int32_t drift = ((ramp - 128) * amplitude_) / 128; /* -amp..+amp */
 
             int32_t drifted = base + drift;
             if (drifted < 0)

@@ -58,7 +58,7 @@ inline void *psram_malloc(size_t bytes)
  * which the S3's Wi-Fi stack draws on and runs short of (see env:dash_s3
  * in platformio.ini). get() is null if the allocation failed.
  */
-template <typename T, size_t N>
+template<typename T, size_t N>
 class LazyBuffer
 {
         static_assert(std::is_trivial<T>::value,
@@ -91,7 +91,7 @@ class LazyBuffer
  * can't be allocated the heap is already gone, so it aborts, which logs a
  * backtrace on the console.
  */
-template <typename T, typename... Args>
+template<typename T, typename... Args>
 T &psram_new(Args &&...args)
 {
     void *p = psram_malloc(sizeof(T));

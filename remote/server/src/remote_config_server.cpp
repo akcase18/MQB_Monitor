@@ -91,7 +91,8 @@ namespace remote::server
          * a signal whose range excludes 0 comes back from a round trip
          * through the phone moved, with nothing actually changed.
          */
-        FLASHMEM bool configs_equal(const core::Config &a, const core::Config &b)
+        FLASHMEM bool configs_equal(const core::Config &a,
+                                    const core::Config &b)
         {
             const core::Settings &sa = a.settings;
             const core::Settings &sb = b.settings;
@@ -212,7 +213,8 @@ namespace remote::server
         }
     }
 
-    FLASHMEM void RemoteConfigServer::set_config_callback(ConfigCallback cb, void *ctx)
+    FLASHMEM void RemoteConfigServer::set_config_callback(ConfigCallback cb,
+                                                          void          *ctx)
     {
         config_cb_  = cb;
         config_ctx_ = ctx;
@@ -243,10 +245,8 @@ namespace remote::server
         }
     }
 
-    FLASHMEM ApplyResult
-    RemoteConfigServer::handle_config_change(MsgType        req_type,
-                                             const uint8_t *payload,
-                                             uint16_t       len)
+    FLASHMEM ApplyResult RemoteConfigServer::handle_config_change(
+        MsgType req_type, const uint8_t *payload, uint16_t len)
     {
         if (req_type == MsgType::REQ_REVERT_PREVIEW)
         {
@@ -359,13 +359,13 @@ namespace remote::server
             = cfg.settings.orientation == core::LayoutOrientation::Vertical ? 1
                                                                             : 0;
         settings.accent_color = cfg.settings.accent_color;
-        settings.flips        = static_cast<uint8_t>(
-            (cfg.settings.flipped_horizontal ? 1 : 0)
-            | (cfg.settings.flipped_vertical ? 2 : 0));
+        settings.flips
+            = static_cast<uint8_t>((cfg.settings.flipped_horizontal ? 1 : 0)
+                                   | (cfg.settings.flipped_vertical ? 2 : 0));
         settings.brightness_mode
             = static_cast<uint8_t>(cfg.settings.brightness_mode);
         settings.auto_brightness = cfg.settings.auto_brightness_pct;
-        p = protocol::encode_settings(p, settings);
+        p                        = protocol::encode_settings(p, settings);
 
         p = protocol::put_u8(p, core::MAX_PANELS);
         for (uint8_t i = 0; i < core::MAX_PANELS; i++)
@@ -389,15 +389,15 @@ namespace remote::server
             entry.id = spec.id;
             strncpy(entry.name, spec.name, protocol::WIRE_NAME_LEN - 1);
             entry.name[protocol::WIRE_NAME_LEN - 1] = '\0';
-            entry.unit_type   = static_cast<uint8_t>(spec.unit_type);
-            entry.display_min = spec.display_min;
+            entry.unit_type     = static_cast<uint8_t>(spec.unit_type);
+            entry.display_min   = spec.display_min;
             entry.display_max   = spec.display_max;
             entry.cycle_time_ms = static_cast<uint16_t>(
                 spec.cycle_time_ms > 0xFFFF ? 0xFFFF : spec.cycle_time_ms);
             entry.module_tx = spec.num_requests > 0
                                   ? core::UDS_ECUS[spec.requests[0].ecu].tx_id
                                   : 0;
-            p = protocol::encode_signal_catalog_entry(p, entry);
+            p               = protocol::encode_signal_catalog_entry(p, entry);
         }
 
         for (size_t i = 0; i < core::SIGNAL_CATALOG_COUNT; i++)
@@ -425,18 +425,16 @@ namespace remote::server
             p = protocol::put_u16(p, cfg.log_signals[i]);
         }
 
-        p = protocol::put_u8(
-            p,
-            static_cast<uint8_t>((preview_active_ ? 1 : 0) | (unsaved_ ? 2 : 0)));
+        p = protocol::put_u8(p,
+                             static_cast<uint8_t>((preview_active_ ? 1 : 0)
+                                                  | (unsaved_ ? 2 : 0)));
 
         (void)end; /* checked up front against state_len() */
         return static_cast<size_t>(p - out);
     }
 
     FLASHMEM ApplyResult RemoteConfigServer::apply_to_live(
-        const uint8_t *payload,
-        uint16_t       len,
-        size_t         log_at)
+        const uint8_t *payload, uint16_t len, size_t log_at)
     {
         /**
          * The batch comes from browser-side JS rather than this
@@ -510,8 +508,8 @@ namespace remote::server
          * MAX_LOG_SIGNALS -- so the phone hears about a bad one instead
          * of the dash quietly dropping it.
          */
-        bool     has_log = len > log_at;
-        uint8_t  log_count = 0;
+        bool     has_log                        = len > log_at;
+        uint8_t  log_count                      = 0;
         uint16_t log_ids[core::MAX_LOG_SIGNALS] = {};
         if (has_log)
         {
@@ -571,8 +569,8 @@ namespace remote::server
             cfg.log_count = log_count;
             for (uint8_t i = 0; i < core::MAX_LOG_SIGNALS; i++)
             {
-                cfg.log_signals[i] = i < log_count ? log_ids[i]
-                                                   : core::NO_SIGNAL_ID;
+                cfg.log_signals[i]
+                    = i < log_count ? log_ids[i] : core::NO_SIGNAL_ID;
             }
         }
 
@@ -615,12 +613,8 @@ namespace remote::server
 
             float lo = sw.lo;
             float hi = sw.hi;
-            clamp_thresholds(lo,
-                             hi,
-                             sw.use_lo != 0,
-                             sw.use_hi != 0,
-                             range.min,
-                             range.max);
+            clamp_thresholds(
+                lo, hi, sw.use_lo != 0, sw.use_hi != 0, range.min, range.max);
 
             sig_cfg.warn.lo     = lo;
             sig_cfg.warn.hi     = hi;

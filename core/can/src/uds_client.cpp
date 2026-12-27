@@ -81,11 +81,10 @@ namespace core
         uint8_t width = static_cast<uint8_t>(field.len * 8);
         if (field.bit_len != 0)
         {
-            uint32_t mask = field.bit_len >= 32
-                                ? 0xFFFFFFFFu
-                                : (1u << field.bit_len) - 1u;
-            v     = (v >> field.bit_shift) & mask;
-            width = field.bit_len;
+            uint32_t mask = field.bit_len >= 32 ? 0xFFFFFFFFu
+                                                : (1u << field.bit_len) - 1u;
+            v             = (v >> field.bit_shift) & mask;
+            width         = field.bit_len;
         }
 
         if (field.is_signed && width < 32 && (v & (1u << (width - 1))) != 0)
@@ -196,7 +195,7 @@ namespace core
     {
         uint16_t total = static_cast<uint16_t>(((frame.data[0] & 0x0F) << 8)
                                                | frame.data[1]);
-        rx_active_ = false;
+        rx_active_     = false;
 
         /**
          * A first frame is only ever sent for more than a single frame
@@ -279,8 +278,7 @@ namespace core
 
             switch (frame.data[0] >> 4)
             {
-                case PCI_SINGLE_FRAME:
-                {
+                case PCI_SINGLE_FRAME: {
                     /**
                      * The PCI byte gives the length. Only the first `len`
                      * bytes of `frame` are written by ICanBus::receive(),

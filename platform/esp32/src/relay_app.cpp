@@ -18,10 +18,10 @@ namespace esp32
     } // namespace
 
     RelayApp::RelayApp(Stream &stream, RelayExtension *extension)
-        : link_(stream),
-          server_(80),
-          web_(link_),
-          extension_(extension)
+        : link_(stream)
+        , server_(80)
+        , web_(link_)
+        , extension_(extension)
     {
     }
 

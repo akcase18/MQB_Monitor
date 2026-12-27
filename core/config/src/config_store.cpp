@@ -23,10 +23,10 @@ namespace core
      * The stored layout for CURRENT_VERSION. Dashes in the field hold
      * real settings now, so changing it -- a field added, moved or
      * resized, or SIGNAL_CONFIG_SLOTS raised (promoting a signal no
-     * longer changes it) -- needs a CURRENT_VERSION bump and a migrate() step that carries the
-     * old values across. Without the step, load() would reset everyone's
-     * settings; without the bump, it would misread them. Update these
-     * numbers with it.
+     * longer changes it) -- needs a CURRENT_VERSION bump and a migrate() step
+     * that carries the old values across. Without the step, load() would reset
+     * everyone's settings; without the bump, it would misread them. Update
+     * these numbers with it.
      */
     static_assert(ConfigStore::CURRENT_VERSION == 10 && sizeof(Config) == 1924
                       && offsetof(Config, settings) == 4
@@ -56,12 +56,12 @@ namespace core
          * order of every build that wrote v6; v7's and v8's are the
          * current SIGNAL_CONFIG_SLOTS id-tagged ones.
          */
-        constexpr size_t   OLD_SETTINGS_SIZE     = 16;
+        constexpr size_t OLD_SETTINGS_SIZE = 16;
         /**
          * v9 is v10 up to the end of signals[]: v10 only appended the log
          * profile and put log_source in what was padding.
          */
-        constexpr size_t   V9_CONFIG_SIZE        = 1888;
+        constexpr size_t V9_CONFIG_SIZE = 1888;
         static_assert(offsetof(Config, log_count) == V9_CONFIG_SIZE,
                       "migrate() reads v9 as a prefix of the current "
                       "layout, which relies on the profile coming last");
@@ -84,7 +84,9 @@ namespace core
         /**
          * First slot at or after `from` holding `signal_id`, or -1.
          */
-        int find_slot(const SignalConfig *slots, uint16_t signal_id, size_t from)
+        int find_slot(const SignalConfig *slots,
+                      uint16_t            signal_id,
+                      size_t              from)
         {
             for (size_t s = from; s < SIGNAL_CONFIG_SLOTS; s++)
             {
@@ -262,15 +264,15 @@ namespace core
         config_.header.magic   = MAGIC_NUMBER;
         config_.header.version = CURRENT_VERSION;
 
-        config_.settings.day_brightness   = 100;
-        config_.settings.night_brightness = 20;
-        config_.settings.brightness_mode  = BrightnessMode::Day;
+        config_.settings.day_brightness      = 100;
+        config_.settings.night_brightness    = 20;
+        config_.settings.brightness_mode     = BrightnessMode::Day;
         config_.settings.auto_brightness_pct = AUTO_BRIGHTNESS_NEUTRAL;
-        config_.settings.num_panels       = 5;
-        config_.settings.orientation      = LayoutOrientation::Horizontal;
-        config_.settings.logging_enabled  = false; /* opt-in, see config.hpp */
-        config_.settings.flipped_horizontal = false;
-        config_.settings.flipped_vertical   = false;
+        config_.settings.num_panels          = 5;
+        config_.settings.orientation         = LayoutOrientation::Horizontal;
+        config_.settings.logging_enabled = false; /* opt-in, see config.hpp */
+        config_.settings.flipped_horizontal       = false;
+        config_.settings.flipped_vertical         = false;
         config_.settings.open_orientation_on_boot = false;
         config_.settings.accent_color
             = 0x4CAF50; /* green, gui::ACCENT_PRESETS[0] */
@@ -344,9 +346,8 @@ namespace core
          * anything: Day is the level those dashes came up at, once boot
          * stopped forcing 100%.
          */
-        backing_.read(offsetof(Config, settings),
-                      &config_.settings,
-                      OLD_SETTINGS_SIZE);
+        backing_.read(
+            offsetof(Config, settings), &config_.settings, OLD_SETTINGS_SIZE);
         backing_.read(OLD_PRIORITIES_OFFSET,
                       config_.priorities,
                       sizeof(config_.priorities));
@@ -358,9 +359,8 @@ namespace core
 
         if (old_version >= 7)
         {
-            backing_.read(OLD_SIGNALS_OFFSET,
-                          config_.signals,
-                          sizeof(config_.signals));
+            backing_.read(
+                OLD_SIGNALS_OFFSET, config_.signals, sizeof(config_.signals));
         }
         else
         {

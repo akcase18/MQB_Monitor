@@ -70,22 +70,22 @@ class SimulatorRelay : public ISerialLink
         remote::protocol::FrameReader reader_;
         std::vector<uint8_t>          to_dash_;
 
-        bool     ap_up_         = false;
-        bool     phone_joined_  = false;
-        uint32_t ap_ready_at_   = 0; /* nonzero: EVT_AP_READY is due */
-        bool     armed_         = false;
-        bool     uploading_     = false;
-        bool     upload_fails_  = false;
-        uint32_t upload_start_  = 0;
-        uint32_t reported_      = 0;
-        bool     ready_         = false;
-        uint32_t restart_at_    = 0; /* nonzero: Install was tapped */
+        bool     ap_up_        = false;
+        bool     phone_joined_ = false;
+        uint32_t ap_ready_at_  = 0; /* nonzero: EVT_AP_READY is due */
+        bool     armed_        = false;
+        bool     uploading_    = false;
+        bool     upload_fails_ = false;
+        uint32_t upload_start_ = 0;
+        uint32_t reported_     = 0;
+        bool     ready_        = false;
+        uint32_t restart_at_   = 0; /* nonzero: Install was tapped */
 
         /**
          * The fake config page.
          */
-        bool                 page_open_       = false;
-        bool                 awaiting_state_  = false;
-        std::vector<uint8_t> preview_;        /* the last REQ_PREVIEW_CONFIG */
+        bool                 page_open_      = false;
+        bool                 awaiting_state_ = false;
+        std::vector<uint8_t> preview_; /* the last REQ_PREVIEW_CONFIG */
         uint32_t             last_preview_ms_ = 0;
 };

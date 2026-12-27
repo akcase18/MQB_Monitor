@@ -100,7 +100,7 @@ namespace core
              * zero, so v8 still needed a version bump and a migrate()
              * step that sets it.
              */
-            BrightnessMode brightness_mode;
+            BrightnessMode    brightness_mode;
             LayoutOrientation orientation;
             /**
              * Whether core::Logger records anything. Opt-in: logging is

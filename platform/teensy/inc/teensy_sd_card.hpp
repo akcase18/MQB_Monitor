@@ -35,9 +35,9 @@ class TeensySdCard : public IStorage
 
         bool probe_card();
 
-        mutable SdFs sd_;
-        FsFile file_;
-        bool   present_ = false;
-        bool   mounted_ = false;
+        mutable SdFs    sd_;
+        FsFile          file_;
+        bool            present_   = false;
+        bool            mounted_   = false;
         StorageFileMode file_mode_ = StorageFileMode::Read;
 };

@@ -58,10 +58,11 @@ SimulatorRelay &SimulatorRelay::instance()
 void SimulatorRelay::begin(uint32_t baud)
 {
     (void)baud;
-    printf("[sim] Wi-Fi keys (Wi-Fi screen open): P = phone joins/leaves, "
-           "V = phone opens the config page, H = page closed, D = Discard, "
-           "U = phone asks for update mode, S = send firmware, F = send one "
-           "that fails\n");
+    printf(
+        "[sim] Wi-Fi keys (Wi-Fi screen open): P = phone joins/leaves, "
+        "V = phone opens the config page, H = page closed, D = Discard, "
+        "U = phone asks for update mode, S = send firmware, F = send one "
+        "that fails\n");
 }
 
 size_t SimulatorRelay::read(uint8_t *buf, size_t len)
@@ -123,9 +124,10 @@ void SimulatorRelay::on_key(char key)
     uint32_t now = SimulatorClock::instance().millis();
     if (strchr("pvhdu", key) != nullptr && !ap_up_)
     {
-        printf("[sim] %c: open Settings -> Wi-Fi first -- the phone "
-               "reaches the dash through the AP\n",
-               key - 'a' + 'A');
+        printf(
+            "[sim] %c: open Settings -> Wi-Fi first -- the phone "
+            "reaches the dash through the AP\n",
+            key - 'a' + 'A');
         return;
     }
 
@@ -184,9 +186,10 @@ void SimulatorRelay::on_key(char key)
         case 'f':
             if (!armed_)
             {
-                printf("[sim] %c: press U and tap Start first -- uploads "
-                       "are refused outside update mode\n",
-                       key - 'a' + 'A');
+                printf(
+                    "[sim] %c: press U and tap Start first -- uploads "
+                    "are refused outside update mode\n",
+                    key - 'a' + 'A');
                 return;
             }
             start_upload(key == 'f', now);
@@ -197,8 +200,7 @@ void SimulatorRelay::on_key(char key)
     }
 }
 
-void SimulatorRelay::on_frame(const protocol::DecodedFrame &frame,
-                              uint32_t                      now)
+void SimulatorRelay::on_frame(const protocol::DecodedFrame &frame, uint32_t now)
 {
     switch (frame.type)
     {
@@ -255,7 +257,7 @@ void SimulatorRelay::on_frame(const protocol::DecodedFrame &frame,
 void SimulatorRelay::send(MsgType type, const uint8_t *payload, uint16_t len)
 {
     uint8_t frame[protocol::FRAME_MAX_PAYLOAD + 8];
-    size_t  n = protocol::encode_frame(type, payload, len, frame, sizeof(frame));
+    size_t n = protocol::encode_frame(type, payload, len, frame, sizeof(frame));
     to_dash_.insert(to_dash_.end(), frame, frame + n);
 }
 
@@ -361,7 +363,7 @@ void SimulatorRelay::preview_from_state(const protocol::DecodedFrame &state,
     for (uint16_t i = 0; i < signal_count; i++)
     {
         protocol::SignalCatalogEntryWire entry {};
-        in = protocol::decode_signal_catalog_entry(in, entry);
+        in        = protocol::decode_signal_catalog_entry(in, entry);
         values[i] = entry.display_min
                     + (entry.display_max - entry.display_min)
                           * (0.3f + 0.1f * static_cast<float>(i % 5));

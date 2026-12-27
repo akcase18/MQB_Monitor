@@ -128,15 +128,15 @@ namespace
     volatile uint32_t s_rx      = 0;
     volatile uint32_t s_dropped = 0;
 
-    /**
-     * FLASHMEM by another name. Plain FLASHMEM here collides with the
-     * template's own FLASHMEM members (setBaudRate et al.), which GCC emits
-     * as COMDAT into the same ".flashmem" section -- the same "section type
-     * conflict" begin()'s setMBFilterRange note above dodges. The linker
-     * script collects *(.flashmem*), so a subsection lands in flash all
-     * the same.
-     */
-    #define SNIFF_FLASHMEM __attribute__((section(".flashmem.sniff")))
+/**
+ * FLASHMEM by another name. Plain FLASHMEM here collides with the
+ * template's own FLASHMEM members (setBaudRate et al.), which GCC emits
+ * as COMDAT into the same ".flashmem" section -- the same "section type
+ * conflict" begin()'s setMBFilterRange note above dodges. The linker
+ * script collects *(.flashmem*), so a subsection lands in flash all
+ * the same.
+ */
+#define SNIFF_FLASHMEM __attribute__((section(".flashmem.sniff")))
 
     /**
      * Called from the CAN3 ISR -- FlexCAN_T4 dispatches onReceive handlers
@@ -159,7 +159,7 @@ namespace
         f.ts_ms       = static_cast<uint16_t>(millis() % 60000);
         f.len         = clamped_len(msg.len);
         f.flags       = (msg.flags.extended ? SNIFF_FLAG_EXTENDED : 0)
-                  | (msg.flags.remote ? SNIFF_FLAG_REMOTE : 0);
+                        | (msg.flags.remote ? SNIFF_FLAG_REMOTE : 0);
         memcpy(f.data, msg.buf, sizeof(f.data));
 
         s_head = head + 1;
@@ -235,7 +235,7 @@ SNIFF_FLASHMEM bool TeensyCanBus::sniff_send(const SniffFrame &frame)
 
 SniffStats TeensyCanBus::sniff_stats() const
 {
-    return SniffStats{s_rx, s_dropped};
+    return SniffStats { s_rx, s_dropped };
 }
 
 /*==============================================================================
@@ -263,7 +263,7 @@ SniffStats TeensyCanBus::sniff_stats() const
 
 namespace
 {
-    #define BENCH_FLASHMEM __attribute__((section(".flashmem.bench")))
+#define BENCH_FLASHMEM __attribute__((section(".flashmem.bench")))
 
     constexpr uint8_t BENCH_IRQ_PRIORITY = 128;
 
@@ -292,7 +292,8 @@ namespace
     BENCH_FLASHMEM void bench_tick_isr()
     {
         PIT_TFLG0 = 1;
-        asm volatile("dsb"); /* clear the flag before returning, or it re-fires */
+        asm volatile(
+            "dsb"); /* clear the flag before returning, or it re-fires */
 
         if (s_bench_sink != nullptr)
         {

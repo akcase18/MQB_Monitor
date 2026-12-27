@@ -5,10 +5,10 @@
  * migration fallback, v6-v9 configs carried across to v10, the log
  * profile (round trip, unoffered and repeated ids dropped), signal records
  * found by id after the catalog changes underneath them, a panel on a
- * signal this build doesn't offer reset to its default, a newer version left alone after a rollback (and
- * replaced whole, never patched, by the first save), and core/vehicle's
- * evaluate_warning(). Run with
- * `pio test -e simulator`.
+ * signal this build doesn't offer reset to its default, a newer version left
+ * alone after a rollback (and replaced whole, never patched, by the first
+ * save), and core/vehicle's evaluate_warning(). Run with `pio test -e
+ * simulator`.
  */
 #include <stddef.h>
 #include <string.h>
@@ -124,11 +124,11 @@ void test_load_round_trips_after_modification()
         core::ConfigStore store(backing);
         store.load(); // seeds defaults + saves them
 
-        core::Config &cfg           = store.get();
-        cfg.settings.day_brightness = 42;
-        cfg.settings.brightness_mode = core::BrightnessMode::Auto;
+        core::Config &cfg                = store.get();
+        cfg.settings.day_brightness      = 42;
+        cfg.settings.brightness_mode     = core::BrightnessMode::Auto;
         cfg.settings.auto_brightness_pct = 85;
-        cfg.priorities[2].signal_id = core::SIGNAL_CATALOG[3].id;
+        cfg.priorities[2].signal_id      = core::SIGNAL_CATALOG[3].id;
         store.save();
     }
 
@@ -240,10 +240,9 @@ void test_newer_version_loads_defaults_without_overwriting()
      * Settings saved by newer firmware, then the board rolled back to
      * this one: a layout this build doesn't know, behind a valid magic.
      */
-    core::ConfigHeader header {
-        core::ConfigStore::MAGIC_NUMBER,
-        static_cast<uint8_t>(core::ConfigStore::CURRENT_VERSION + 1)
-    };
+    core::ConfigHeader header { core::ConfigStore::MAGIC_NUMBER,
+                                static_cast<uint8_t>(
+                                    core::ConfigStore::CURRENT_VERSION + 1) };
     backing.write(0, &header, sizeof(header));
     uint8_t future_settings = 77;
     backing.write(sizeof(header), &future_settings, 1);
@@ -268,10 +267,9 @@ void test_partial_save_over_newer_version_writes_whole_config()
 {
     FakeConfigStore backing;
 
-    core::ConfigHeader header {
-        core::ConfigStore::MAGIC_NUMBER,
-        static_cast<uint8_t>(core::ConfigStore::CURRENT_VERSION + 1)
-    };
+    core::ConfigHeader header { core::ConfigStore::MAGIC_NUMBER,
+                                static_cast<uint8_t>(
+                                    core::ConfigStore::CURRENT_VERSION + 1) };
     backing.write(0, &header, sizeof(header));
 
     core::ConfigStore store(backing);
@@ -286,8 +284,7 @@ void test_partial_save_over_newer_version_writes_whole_config()
 
     core::ConfigHeader stored {};
     backing.read(0, &stored, sizeof(stored));
-    TEST_ASSERT_EQUAL_UINT8(core::ConfigStore::CURRENT_VERSION,
-                            stored.version);
+    TEST_ASSERT_EQUAL_UINT8(core::ConfigStore::CURRENT_VERSION, stored.version);
 
     core::ConfigStore store2(backing);
     store2.load();
@@ -309,17 +306,16 @@ void test_partial_save_over_newer_version_writes_whole_config()
  * (a prefix of the current one), and the priorities at byte 20. Their
  * signal records start at byte 92.
  */
-void write_old_head(FakeConfigStore                &backing,
-                    uint8_t                         version,
-                    const core::Settings           &settings,
-                    const core::PrioritizedSignal  *priorities)
+void write_old_head(FakeConfigStore               &backing,
+                    uint8_t                        version,
+                    const core::Settings          &settings,
+                    const core::PrioritizedSignal *priorities)
 {
     core::ConfigHeader header { core::ConfigStore::MAGIC_NUMBER, version };
     backing.write(0, &header, sizeof(header));
     backing.write(4, &settings, 16);
-    backing.write(20,
-                  priorities,
-                  sizeof(core::PrioritizedSignal) * core::MAX_PANELS);
+    backing.write(
+        20, priorities, sizeof(core::PrioritizedSignal) * core::MAX_PANELS);
 }
 
 void test_v6_config_survives_the_upgrade()
@@ -332,10 +328,10 @@ void test_v6_config_survives_the_upgrade()
      * (id 22), position 0 is Cool Temp (id 0).
      */
     core::Config v6 {};
-    v6.settings.day_brightness   = 61;
-    v6.settings.num_panels       = 3;
-    v6.settings.accent_color     = 0x123456;
-    v6.priorities[0].signal_id   = 22;
+    v6.settings.day_brightness    = 61;
+    v6.settings.num_panels        = 3;
+    v6.settings.accent_color      = 0x123456;
+    v6.priorities[0].signal_id    = 22;
     v6.priorities[0].display_mode = core::DisplayMode::Gauge;
     /**
      * v8's brightness_mode byte was padding in v6: anything at all.
@@ -346,8 +342,9 @@ void test_v6_config_survives_the_upgrade()
     for (uint8_t i = 0; i < 22; i++)
     {
         core::SignalConfig rec {};
-        rec.warn = { static_cast<float>(i), static_cast<float>(100 + i),
-                     i == 6, i == 0 };
+        rec.warn = {
+            static_cast<float>(i), static_cast<float>(100 + i), i == 6, i == 0
+        };
         backing.write(92 + i * 24u, &rec, 24);
     }
 
@@ -361,7 +358,8 @@ void test_v6_config_survives_the_upgrade()
     TEST_ASSERT_EQUAL_UINT8(3, cfg.settings.num_panels);
     TEST_ASSERT_EQUAL_HEX32(0x123456, cfg.settings.accent_color);
     TEST_ASSERT_EQUAL_UINT16(22, cfg.priorities[0].signal_id);
-    TEST_ASSERT_TRUE(core::DisplayMode::Gauge == cfg.priorities[0].display_mode);
+    TEST_ASSERT_TRUE(core::DisplayMode::Gauge
+                     == cfg.priorities[0].display_mode);
     TEST_ASSERT_TRUE(core::BrightnessMode::Day == cfg.settings.brightness_mode);
     TEST_ASSERT_EQUAL_UINT8(core::AUTO_BRIGHTNESS_NEUTRAL,
                             cfg.settings.auto_brightness_pct);
@@ -473,13 +471,13 @@ void test_v9_config_survives_the_upgrade()
         store.load();
         old = store.get();
     }
-    old.header.version                = 9;
-    old.settings.night_brightness     = 44;
-    old.settings.brightness_mode      = core::BrightnessMode::Auto;
-    old.settings.auto_brightness_pct  = 70;
-    old.priorities[2].signal_id       = 22;
-    int cool                          = core::signal_catalog_find(0);
-    old.signals[cool].warn            = { 3.0f, 60.0f, true, true };
+    old.header.version               = 9;
+    old.settings.night_brightness    = 44;
+    old.settings.brightness_mode     = core::BrightnessMode::Auto;
+    old.settings.auto_brightness_pct = 70;
+    old.priorities[2].signal_id      = 22;
+    int cool                         = core::signal_catalog_find(0);
+    old.signals[cool].warn           = { 3.0f, 60.0f, true, true };
     backing.write(0, &old, offsetof(core::Config, log_count));
     uint8_t junk = 0xAB;
     backing.write(offsetof(core::Config, settings)
@@ -521,12 +519,12 @@ void test_log_profile_round_trips()
         TEST_ASSERT_TRUE(core::LogSource::Screen
                          == store.get().settings.log_source);
 
-        core::Config &cfg         = store.get();
-        cfg.settings.log_source   = core::LogSource::Profile;
-        cfg.log_count             = 3;
-        cfg.log_signals[0]        = 22;
-        cfg.log_signals[1]        = 7;
-        cfg.log_signals[2]        = core::SIGNAL_CATALOG[0].id;
+        core::Config &cfg       = store.get();
+        cfg.settings.log_source = core::LogSource::Profile;
+        cfg.log_count           = 3;
+        cfg.log_signals[0]      = 22;
+        cfg.log_signals[1]      = 7;
+        cfg.log_signals[2]      = core::SIGNAL_CATALOG[0].id;
         store.save();
     }
 
@@ -616,10 +614,10 @@ void test_panel_on_a_signal_not_offered_resets_to_default()
          * Ctrl was), rank 2 on one no longer in the registry at all, rank
          * 0 on a real one that has to stay put.
          */
-        core::Config &cfg           = store.get();
-        cfg.priorities[0].signal_id = core::SIGNAL_CATALOG[3].id;
-        cfg.priorities[1].signal_id = core::AutoBrightness::DIM_SIGNAL_ID;
-        cfg.priorities[2].signal_id = 900;
+        core::Config &cfg              = store.get();
+        cfg.priorities[0].signal_id    = core::SIGNAL_CATALOG[3].id;
+        cfg.priorities[1].signal_id    = core::AutoBrightness::DIM_SIGNAL_ID;
+        cfg.priorities[2].signal_id    = 900;
         cfg.priorities[2].display_mode = core::DisplayMode::Gauge;
         store.save();
     }
@@ -660,10 +658,10 @@ void test_signal_records_are_found_by_id()
     core::Config stored {};
     backing.read(0, &stored, sizeof(stored));
 
-    int int_pres = core::signal_catalog_find(22);
-    stored.signals[int_pres].warn  = { 1.0f, 2.0f, true, true };
-    stored.signals[40]             = stored.signals[int_pres];
-    stored.signals[int_pres]       = core::SignalConfig {};
+    int int_pres                  = core::signal_catalog_find(22);
+    stored.signals[int_pres].warn = { 1.0f, 2.0f, true, true };
+    stored.signals[40]            = stored.signals[int_pres];
+    stored.signals[int_pres]      = core::SignalConfig {};
 
     core::SignalConfig retired {};
     retired.signal_id = 900;

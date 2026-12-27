@@ -220,7 +220,8 @@ namespace core
             role_ = Role::Idle;
         }
 
-        FLASHMEM void BenchEngine::on_frame(const CanFrame &frame, uint32_t t_us)
+        FLASHMEM void BenchEngine::on_frame(const CanFrame &frame,
+                                            uint32_t        t_us)
         {
             log(frame, DIR_RX, t_us);
             counters_.rx++;
@@ -277,17 +278,18 @@ namespace core
                 for (uint8_t i = 0; i < MAX_LANES; i++)
                 {
                     const Lane &lane = lanes_[i];
-                    if (lane.state == LaneState::Unused || lane.module != module)
+                    if (lane.state == LaneState::Unused
+                        || lane.module != module)
                     {
                         continue;
                     }
 
-                    bool wants
-                        = (pci == PCI_FLOW && lane.state == LaneState::WaitingFc)
-                          || ((pci == PCI_SINGLE || pci == PCI_FIRST)
-                              && lane.state == LaneState::Waiting)
-                          || (pci == PCI_CONSECUTIVE
-                              && lane.state == LaneState::Receiving);
+                    bool wants = (pci == PCI_FLOW
+                                  && lane.state == LaneState::WaitingFc)
+                                 || ((pci == PCI_SINGLE || pci == PCI_FIRST)
+                                     && lane.state == LaneState::Waiting)
+                                 || (pci == PCI_CONSECUTIVE
+                                     && lane.state == LaneState::Receiving);
                     if (wants)
                     {
                         lane_on_frame(i, frame, t_us);
@@ -427,9 +429,9 @@ namespace core
                 }
 
                 CanFrame frame = padded_frame(id);
-                frame.data[0]
-                    = static_cast<uint8_t>((PCI_CONSECUTIVE << 4) | (t.seq & 0x0F));
-                uint8_t n = static_cast<uint8_t>(t.total - t.done);
+                frame.data[0]  = static_cast<uint8_t>((PCI_CONSECUTIVE << 4)
+                                                      | (t.seq & 0x0F));
+                uint8_t n      = static_cast<uint8_t>(t.total - t.done);
                 if (n > 7)
                 {
                     n = 7;
@@ -452,7 +454,8 @@ namespace core
          * Responder
          *--------------------------------------------------------------------*/
 
-        FLASHMEM uint8_t BenchEngine::did_length(uint8_t module, uint16_t did) const
+        FLASHMEM uint8_t BenchEngine::did_length(uint8_t  module,
+                                                 uint16_t did) const
         {
             if (forced_len_ != 0)
             {
@@ -460,7 +463,8 @@ namespace core
             }
             for (uint8_t i = 0; i < num_did_lengths_; i++)
             {
-                if (did_lengths_[i].module == module && did_lengths_[i].did == did)
+                if (did_lengths_[i].module == module
+                    && did_lengths_[i].did == did)
                 {
                     return did_lengths_[i].len;
                 }
@@ -474,8 +478,9 @@ namespace core
             {
                 return 0;
             }
-            uint32_t us   = latencies_[latency_next_];
-            latency_next_ = static_cast<uint16_t>((latency_next_ + 1) % num_latencies_);
+            uint32_t us = latencies_[latency_next_];
+            latency_next_
+                = static_cast<uint16_t>((latency_next_ + 1) % num_latencies_);
             return us;
         }
 
@@ -484,7 +489,7 @@ namespace core
                                                 uint8_t        len,
                                                 Transfer      &out)
         {
-            out       = Transfer {};
+            out         = Transfer {};
             uint8_t sid = sdu[0];
 
             if (sid == SID_READ_DID && len >= 3 && (len - 1) % 2 == 0)
@@ -493,8 +498,9 @@ namespace core
                 uint8_t n  = 1;
                 for (uint8_t i = 1; i + 1 < len; i += 2)
                 {
-                    uint16_t did  = static_cast<uint16_t>((sdu[i] << 8) | sdu[i + 1]);
-                    uint8_t  dlen = did_length(module, did);
+                    uint16_t did
+                        = static_cast<uint16_t>((sdu[i] << 8) | sdu[i + 1]);
+                    uint8_t dlen = did_length(module, did);
                     if (n + 2 + dlen > MAX_SDU)
                     {
                         break;
@@ -561,8 +567,9 @@ namespace core
                 return; /* suppressed positive response: nothing to say */
             }
 
-            r.pending = pending_every_ != 0 && requests_seen_ % pending_every_ == 0;
-            r.state   = RespState::Delaying;
+            r.pending
+                = pending_every_ != 0 && requests_seen_ % pending_every_ == 0;
+            r.state = RespState::Delaying;
 
             uint32_t latency = next_latency();
             if (latency == 0 && !r.pending)
@@ -575,7 +582,8 @@ namespace core
             }
         }
 
-        FLASHMEM void BenchEngine::responder_send_answer(uint8_t module, uint32_t t_us)
+        FLASHMEM void BenchEngine::responder_send_answer(uint8_t  module,
+                                                         uint32_t t_us)
         {
             Responder &r  = responders_[module];
             uint16_t   id = modules_[module].rx_id;
@@ -660,9 +668,8 @@ namespace core
          * straight back (no limits), then the request is answered like any
          * other once its last consecutive frame is in.
          */
-        FLASHMEM void BenchEngine::responder_on_request_frame(uint8_t         module,
-                                                              const CanFrame &frame,
-                                                              uint32_t        t_us)
+        FLASHMEM void BenchEngine::responder_on_request_frame(
+            uint8_t module, const CanFrame &frame, uint32_t t_us)
         {
             Responder &r   = responders_[module];
             uint8_t    pci = frame.data[0] >> 4;
@@ -670,8 +677,8 @@ namespace core
 
             if (pci == PCI_FIRST)
             {
-                uint16_t total
-                    = static_cast<uint16_t>(((frame.data[0] & 0x0F) << 8) | frame.data[1]);
+                uint16_t total = static_cast<uint16_t>(
+                    ((frame.data[0] & 0x0F) << 8) | frame.data[1]);
                 if (total > MAX_SDU || total < 8)
                 {
                     send_flow_control(id, FC_OVERFLOW, 0, 0);
@@ -833,9 +840,9 @@ namespace core
                                                  const CanFrame &frame,
                                                  uint32_t        t_us)
         {
-            Lane   &l   = lanes_[lane];
-            uint8_t pci = frame.data[0] >> 4;
-            uint16_t id = modules_[l.module].tx_id;
+            Lane    &l   = lanes_[lane];
+            uint8_t  pci = frame.data[0] >> 4;
+            uint16_t id  = modules_[l.module].tx_id;
 
             if (pci == PCI_FLOW)
             {
@@ -889,8 +896,8 @@ namespace core
 
             if (pci == PCI_FIRST)
             {
-                uint16_t total
-                    = static_cast<uint16_t>(((frame.data[0] & 0x0F) << 8) | frame.data[1]);
+                uint16_t total = static_cast<uint16_t>(
+                    ((frame.data[0] & 0x0F) << 8) | frame.data[1]);
                 if (total > MAX_SDU || total < 8)
                 {
                     send_flow_control(id, FC_OVERFLOW, 0, 0);

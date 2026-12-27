@@ -313,17 +313,17 @@ namespace core
                 enum class RespState : uint8_t
                 {
                     Idle,
-                    Receiving,  /* a multi-frame request coming in */
-                    Delaying,   /* answer due at due_us */
-                    WaitingFc,  /* first frame out, waiting on the tester */
-                    SendingCf   /* consecutive frames going out */
+                    Receiving, /* a multi-frame request coming in */
+                    Delaying,  /* answer due at due_us */
+                    WaitingFc, /* first frame out, waiting on the tester */
+                    SendingCf  /* consecutive frames going out */
                 };
 
                 struct Responder
                 {
-                        RespState state    = RespState::Idle;
-                        bool      pending  = false; /* 0x78 sent first */
-                        uint32_t  due_us   = 0;
+                        RespState state   = RespState::Idle;
+                        bool      pending = false; /* 0x78 sent first */
+                        uint32_t  due_us  = 0;
                         Transfer  in;
                         Transfer  out;
                 };
@@ -331,18 +331,18 @@ namespace core
                 enum class LaneState : uint8_t
                 {
                     Unused,
-                    Ready,      /* next request due at due_us */
-                    WaitingFc,  /* multi-frame request: waiting on the module */
-                    SendingCf,  /* multi-frame request going out */
-                    Waiting,    /* request out, answer due by due_us */
-                    Receiving   /* multi-frame answer coming in */
+                    Ready,     /* next request due at due_us */
+                    WaitingFc, /* multi-frame request: waiting on the module */
+                    SendingCf, /* multi-frame request going out */
+                    Waiting,   /* request out, answer due by due_us */
+                    Receiving  /* multi-frame answer coming in */
                 };
 
                 struct Lane
                 {
                         LaneState state  = LaneState::Unused;
                         uint8_t   module = 0;
-                        uint8_t   next   = 0; /* index into jobs_, this lane's */
+                        uint8_t   next = 0; /* index into jobs_, this lane's */
                         uint32_t  due_us = 0;
                         Transfer  out;
                         Transfer  in;
@@ -356,15 +356,24 @@ namespace core
                 uint8_t  did_length(uint8_t module, uint16_t did) const;
                 uint32_t next_latency();
 
-                void respond_to(uint8_t module, const uint8_t *sdu, uint8_t len, uint32_t t_us);
+                void respond_to(uint8_t        module,
+                                const uint8_t *sdu,
+                                uint8_t        len,
+                                uint32_t       t_us);
                 void responder_send_answer(uint8_t module, uint32_t t_us);
-                void responder_on_fc(uint8_t module, const CanFrame &frame, uint32_t t_us);
-                void responder_on_request_frame(uint8_t module, const CanFrame &frame, uint32_t t_us);
+                void responder_on_fc(uint8_t         module,
+                                     const CanFrame &frame,
+                                     uint32_t        t_us);
+                void responder_on_request_frame(uint8_t         module,
+                                                const CanFrame &frame,
+                                                uint32_t        t_us);
                 void responder_tick(uint8_t module, uint32_t t_us);
 
                 void lane_send_next(uint8_t lane, uint32_t t_us);
                 void lane_finish(uint8_t lane, uint32_t t_us);
-                void lane_on_frame(uint8_t lane, const CanFrame &frame, uint32_t t_us);
+                void lane_on_frame(uint8_t         lane,
+                                   const CanFrame &frame,
+                                   uint32_t        t_us);
                 void lane_tick(uint8_t lane, uint32_t t_us);
 
                 /**
@@ -377,8 +386,14 @@ namespace core
                  */
                 bool pump_consecutive(Transfer &t, uint16_t id, uint32_t t_us);
 
-                void send_flow_control(uint16_t id, uint8_t status, uint8_t bs, uint8_t st_min);
-                void build_answer(uint8_t module, const uint8_t *sdu, uint8_t len, Transfer &out);
+                void send_flow_control(uint16_t id,
+                                       uint8_t  status,
+                                       uint8_t  bs,
+                                       uint8_t  st_min);
+                void build_answer(uint8_t        module,
+                                  const uint8_t *sdu,
+                                  uint8_t        len,
+                                  Transfer      &out);
 
                 IBenchBus  &bus_;
                 BenchFrame *log_;

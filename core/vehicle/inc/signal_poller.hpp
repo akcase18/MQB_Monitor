@@ -168,7 +168,9 @@ namespace core
             /**
              * Feed every UDS negative response here.
              */
-            void on_negative_response(uint8_t ecu, uint8_t service, uint8_t nrc);
+            void on_negative_response(uint8_t ecu,
+                                      uint8_t service,
+                                      uint8_t nrc);
 
             /**
              * Flood mode, for measuring the dash's ceiling: every entry
@@ -225,7 +227,7 @@ namespace core
             };
 
             int find_request(uint8_t ecu, uint8_t byte1, uint8_t byte2) const;
-            int      pick_due(uint32_t now_ms) const;
+            int pick_due(uint32_t now_ms) const;
             uint32_t effective_period(const Entry &entry) const;
 
             UdsClient &uds_;
@@ -240,7 +242,7 @@ namespace core
             /**
              * Whether any entry is background -- see tick()'s cadence.
              */
-            bool     has_background_                 = false;
+            bool has_background_ = false;
 
             bool     in_flight_     = false;
             uint8_t  in_flight_idx_ = 0;

@@ -37,8 +37,9 @@ In the dash test v4 is the responder, and its turnaround should be tens of µs. 
 
 - **Device under test:** the v5 dash (S3 PCB, `env:dash_s3`) on the bench OBD socket (12 V on pin 16, ground on 4/5, CAN-H on 6, CAN-L on 14, 120 Ω at each end).
 - **Instrument:** the v4 dash (`env:dash_teensy`, CAN3), with USB to the Mac, on the same bench bus for Phase 1 and on the car's OBD port for Phase 2. It plugs into the car's OBD port the same way it does as a dash. Remove the bench terminator for the car, since the car is already terminated.
+- **Termination:** neither dash terminates the bus by default. v4 has an on-board 120 Ω (R13) selected by a solder bridge, normally open. On the bench, close it (one terminator is enough on a bus this short) or fit a resistor across pins 6 and 14. Open it again before Phase 2. With no terminator at all, v5's `LOOPSTATS` shows tens of thousands of `bus_errors` a second and no node receives anything.
 
-## Tooling (built 2026-11-12; not yet run on hardware)
+## Tooling (built 2026-11-12; used for Phase 1 on 2026-11-13 and 2026-11-20)
 
 ### T1: Dash stats (`src/main.cpp`, USB serial, next to `LOGSTATUS`)
 
@@ -125,6 +126,41 @@ Worst realistic config, natural demand, 30 min, responder at the car's median la
 - `BUS_BUDGET_RPS` = sustained answered req/s in the worst realistic configuration at 0 latency, times a margin. I suggest 0.8; it's your call.
 - Whether `BACKGROUND_STARVATION_MS` (1000) holds up: background entries' achieved period in 1C's Profile run.
 - The latency curve (1D) and the FC cost (1E).
+
+### Phase 1 results (run 2026-11-13 and 2026-11-20)
+
+Bench: v5 PCB on `env:dash_s3`, v4 responder, one 160 Ω terminator. "Heavy" was 6 Gauge panels making 7 requests (Boost reads two DIDs); "Profile" added 15 logged-only requests at 50–100 ms. Raw runs are in the gitignored `tools/bench/results/`.
+
+**Ceilings at 0 ms latency (flood):**
+
+| Config | No wire (1A, stress build) | On the wire (1B/1C) |
+|---|---|---|
+| Light (1 Digital panel) | ~15,500 req/s | 1,133 req/s (bus 52%) |
+| Heavy, logging off | ~6,800 | 583 |
+| Heavy, Screen logging | – | 588 |
+| Heavy, Profile logging (worst realistic) | – | 601–611 |
+| Heavy + Profile, Settings or Logging screen up | – | ~1,400–1,470 |
+
+v5's own turnaround is 0.07 ms (p50) when it isn't drawing. The limit is redraws: with 6 gauges moving, `lv_timer_handler()` takes up to ~50 ms and nothing is polled meanwhile, about two-thirds of a flood run. Requests/s equals loop passes/s off the wire; on the wire most passes wait on the one request in flight.
+
+**Natural demand (1C):** every request meets its target period on average in every configuration, including Heavy + Profile (~240 req/s) and with Settings/Logging screens opened mid-run. Worst single gaps for a 50 ms panel: ~77 ms from redraws, ~110–135 ms once a minute from a logger flush, ~120 ms on each screen change (leaving Settings, opening Logging). Both stalls are in TODO.md.
+
+**`BACKGROUND_STARVATION_MS` holds:** under flood, logged-only requests get through at 1,006–1,020 ms mean, 1,127 ms worst.
+
+**Latency curve (1D, Heavy + Profile, flood):**
+
+| ECU latency | 0 | 2 ms | 5 ms | 10 ms | 20 ms | 40 ms |
+|---|---|---|---|---|---|---|
+| v5 req/s | 611 | 161 | 109 | 76 | 46 | 24 |
+| If v5 never stalled | ~2,000 | 400 | 182 | 95 | 49 | 25 |
+
+At 2–5 ms an answer that lands mid-redraw costs ~3.7 ms per exchange; the loss shrinks as latency hides the redraws.
+
+**Multi-frame answers (1E, 0 ms):** 1 frame 611/s, 2 frames 319/s, 3 frames 257/s, 5 frames 179/s. v5's flow control is 0.05 ms p50 and ~7 ms p95 (the p95 is redraws again). The drop is mostly wire time. A 3-DID read answers in 2 frames, so at 0 ms it would carry ~960 DIDs/s against 611.
+
+**Endurance (1F, Heavy + Profile, natural, 5 ms latency, 36 min):** 278,245 requests, 0 timeouts, 0 `rx_missed`/overrun/bus errors, no reset. Panels on target (50.3 ms mean for 50 ms, worst 268 ms). Logged-only requests at 328 ms mean against 100 ms: v5 managed 129 req/s against ~240 asked, as 1D predicted. Longest logger flush 206 ms; 35 passes ≥100 ms over the run. The Mac slept for 5.6 min mid-run and v4's frame log has a hole there (v5's counters are complete); `run.py` now holds off idle sleep with `caffeinate`.
+
+**For `BUS_BUDGET_RPS` (open):** the agreed rule is that it's a dash capability, not one car's number. Phase 1 shows that capability depends heavily on how fast the ECU answers, so the plan's formula (0 ms ceiling × 0.8, ~490) is a dash number no real ECU would let it reach. Two ways to stay car-independent: (a) keep the formula, accepting that "Busy bus" then only warns far past what any car delivers; (b) read the 1D curve at a stated, conservative ECU latency rather than one car's measurement, e.g. 5 ms → ~109 req/s under flood, ~129 at natural demand, ~90–100 with the 0.8 margin (close to today's 100 placeholder). Placeholder stays at 100 until this is decided.
 
 ---
 

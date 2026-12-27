@@ -53,8 +53,8 @@ namespace core
      * bails at the unchanged-list check below, never per request.
      */
     FLASHMEM void SignalPoller::set_active(const uint16_t *signal_ids,
-                                  uint8_t         count,
-                                  uint8_t         priority_count)
+                                           uint8_t         count,
+                                           uint8_t         priority_count)
     {
         if (signal_ids == nullptr)
         {
@@ -307,14 +307,13 @@ namespace core
          * this is limited to when there is background traffic to absorb
          * at all.
          */
-        uint32_t period = flood_ && entry.misses < MISSES_BEFORE_BACKOFF
-                              ? 0
-                              : effective_period(entry);
-        uint32_t anchored = entry.next_due_ms + period;
-        bool     keep_phase
-            = entry.priority && has_background_
-              && static_cast<int32_t>(now - anchored) < 0;
-        entry.next_due_ms = keep_phase ? anchored : now + period;
+        uint32_t period     = flood_ && entry.misses < MISSES_BEFORE_BACKOFF
+                                  ? 0
+                                  : effective_period(entry);
+        uint32_t anchored   = entry.next_due_ms + period;
+        bool     keep_phase = entry.priority && has_background_
+                              && static_cast<int32_t>(now - anchored) < 0;
+        entry.next_due_ms   = keep_phase ? anchored : now + period;
 
         in_flight_     = true;
         in_flight_idx_ = static_cast<uint8_t>(idx);

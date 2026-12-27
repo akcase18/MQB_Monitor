@@ -85,9 +85,12 @@ namespace
 Platform &platform_get()
 {
     static Platform s_platform {
-        active_can(),             TeensyDisplay::instance(),
-        TEENSY_ACTIVE_TOUCH,      TeensyConfigStore::instance(),
-        TeensyClock::instance(),  TeensySerialLink::instance(),
+        active_can(),
+        TeensyDisplay::instance(),
+        TEENSY_ACTIVE_TOUCH,
+        TeensyConfigStore::instance(),
+        TeensyClock::instance(),
+        TeensySerialLink::instance(),
         TEENSY_ACTIVE_STORAGE,
     };
     return s_platform;

@@ -45,8 +45,7 @@ namespace esp32
              */
             virtual void on_frame(remote::protocol::MsgType type,
                                   const uint8_t            *payload,
-                                  uint16_t                  len)
-                = 0;
+                                  uint16_t                  len) = 0;
     };
 
     class RelayApp
@@ -90,7 +89,7 @@ namespace esp32
             ConfigWebHandler web_;
             RelayExtension  *extension_;
 
-            uint8_t  reported_stations_  = 0;
+            uint8_t  reported_stations_   = 0;
             uint32_t stations_checked_ms_ = 0;
     };
 

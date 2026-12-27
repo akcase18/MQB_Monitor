@@ -14,7 +14,7 @@
 namespace core
 {
 
-    #pragma pack(push, 1)
+#pragma pack(push, 1)
 
     /**
      * One sampled signal value. Written only when a signal's value
@@ -24,10 +24,10 @@ namespace core
     struct LogRecord
     {
             uint32_t timestamp_ms; /* SignalValue::last_update_ms, boot-
-                                     * relative -- no RTC exists in this
-                                     * codebase/hardware, so only
-                                     * meaningful alongside the owning
-                                     * chunk's session_id. */
+                                    * relative -- no RTC exists in this
+                                    * codebase/hardware, so only
+                                    * meaningful alongside the owning
+                                    * chunk's session_id. */
             uint16_t signal_id;    /* SignalSpec::id */
             float    value;
     };
@@ -49,18 +49,18 @@ namespace core
             uint32_t magic;      /* LOG_MAGIC */
             uint8_t  version;    /* LOG_VERSION */
             uint32_t session_id; /* Increments once per boot -- every
-                                   * chunk written during the same power
-                                   * cycle shares one value, disambiguating
-                                   * timestamp_ms across power cycles. */
+                                  * chunk written during the same power
+                                  * cycle shares one value, disambiguating
+                                  * timestamp_ms across power cycles. */
             uint32_t chunk_seq;  /* Ever-increasing across the device's
-                                   * lifetime (never reset, never wraps
-                                   * back to 0 the way the chunk's file-
-                                   * name slot does) -- lets a reader sort
-                                   * chunks into true chronological order
-                                   * after however many rotations have
-                                   * happened, since the file-index alone
-                                   * (chunk_seq % CHUNK_COUNT) can't tell
-                                   * two visits to the same slot apart. */
+                                  * lifetime (never reset, never wraps
+                                  * back to 0 the way the chunk's file-
+                                  * name slot does) -- lets a reader sort
+                                  * chunks into true chronological order
+                                  * after however many rotations have
+                                  * happened, since the file-index alone
+                                  * (chunk_seq % CHUNK_COUNT) can't tell
+                                  * two visits to the same slot apart. */
     };
 
     /*==================================================================
@@ -89,7 +89,7 @@ namespace core
     {
             uint32_t log_id;
             uint32_t session_id; /* Which boot -- pairs with the records'
-                                   * boot-relative timestamp_ms. */
+                                  * boot-relative timestamp_ms. */
             uint32_t first_chunk_seq;
             uint32_t last_chunk_seq;
             uint32_t duration_ms; /* How long this capture ran. */
@@ -106,7 +106,7 @@ namespace core
             uint16_t entry_count;
     };
 
-    #pragma pack(pop)
+#pragma pack(pop)
 
     /**
      * Path of the index file. Deliberately not matching `/log_%03u.bin`

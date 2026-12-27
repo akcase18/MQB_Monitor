@@ -72,16 +72,15 @@ namespace core
 
 #include "signal_catalog.generated.inc"
 
-    static_assert(
-        sizeof(SIGNAL_CATALOG) / sizeof(SIGNAL_CATALOG[0])
-            == SIGNAL_TABLE_COUNT,
-        "SIGNAL_CATALOG_COUNT + INTERNAL_SIGNAL_COUNT must match "
-        "SIGNAL_CATALOG's entry count");
+    static_assert(sizeof(SIGNAL_CATALOG) / sizeof(SIGNAL_CATALOG[0])
+                      == SIGNAL_TABLE_COUNT,
+                  "SIGNAL_CATALOG_COUNT + INTERNAL_SIGNAL_COUNT must match "
+                  "SIGNAL_CATALOG's entry count");
 
     const char *signal_enum_label(const SignalSpec &spec, float value)
     {
-        int32_t n = static_cast<int32_t>(value < 0.0f ? value - 0.5f
-                                                      : value + 0.5f);
+        int32_t n
+            = static_cast<int32_t>(value < 0.0f ? value - 0.5f : value + 0.5f);
         for (uint8_t i = 0; i < spec.num_enum_entries; i++)
         {
             if (spec.enum_entries[i].value == n)

@@ -21,7 +21,9 @@ import serial
 
 BAUD = 115200  # ignored by both boards' USB serial
 CONFIRM_TIMEOUT_S = 15.0
+ASK_AGAIN_S = 120.0  # re-sends BENCHREQ after each declined/expired prompt
 REPLY_TIMEOUT_S = 2.0
+POKE_S = 0.25  # DashLink: silence before nudging a stuck S3 reply out
 
 
 class LinkError(RuntimeError):
@@ -111,15 +113,25 @@ class BenchLink:
             self._replies.get_nowait()
         self._write("BENCHREQ")
         deadline = time.monotonic() + CONFIRM_TIMEOUT_S
+        # The panel's own prompt gives up after 10 s; ask again until this
+        # longer window runs out, so nobody has to be at the bench the
+        # moment a run starts.
+        give_up = time.monotonic() + ASK_AGAIN_S
+        prompted = False
         while time.monotonic() < deadline:
             try:
                 reply = self._replies.get(timeout=0.2)
             except queue.Empty:
                 continue
             if reply == "BENCHWAIT":
-                print("Tap Start on the v4 dash's screen...")
+                if not prompted:
+                    print(f"Tap Start on the v4 dash's screen (asking for up to {ASK_AGAIN_S:.0f} s)...")
+                    prompted = True
             elif reply == "BENCHOK":
                 return
+            elif reply == "BENCHNO" and time.monotonic() < give_up:
+                self._write("BENCHREQ")
+                deadline = time.monotonic() + CONFIRM_TIMEOUT_S
             elif reply in ("BENCHNO", "BENCHBUSY", "SNIFFBUSY", "LOST"):
                 raise LinkError(
                     {
@@ -171,6 +183,10 @@ class DashLink:
     def __init__(self, port: str) -> None:
         self.port = port
         self._ser = serial.Serial(port, BAUD, timeout=0.1)
+        # Ends any half-typed line a terminal left in the dash's command
+        # buffer (e.g. a serial monitor set to no line ending), which would
+        # otherwise be glued onto the first command. An empty line is ignored.
+        self._ser.write(b"\r\n")
         time.sleep(0.2)
         self._ser.reset_input_buffer()
 
@@ -180,14 +196,26 @@ class DashLink:
     def _lines(self, until: str, timeout_s: float = REPLY_TIMEOUT_S) -> list[str]:
         """Lines up to and including the first starting with `until`."""
         deadline = time.monotonic() + timeout_s
+        poke_at = time.monotonic() + POKE_S
         buf = bytearray()
         lines: list[str] = []
         while time.monotonic() < deadline:
-            buf.extend(self._ser.read(4096))
+            data = self._ser.read(4096)
+            if data:
+                poke_at = time.monotonic() + POKE_S
+            elif time.monotonic() >= poke_at:
+                # The S3's USB serial (arduino-esp32 HWCDC) sometimes decides
+                # the host is gone and holds a reply in its ring buffer. A
+                # host packet marks it connected again, but the buffer only
+                # drains on the dash's next write -- so send a line the dash
+                # answers: an unknown command gets a lone BEL, stripped below.
+                self._ser.write(b"?\r\n")
+                poke_at = time.monotonic() + POKE_S
+            buf.extend(data)
             while b"\n" in buf:
                 raw, _, rest = buf.partition(b"\n")
                 buf = bytearray(rest)
-                line = raw.decode("ascii", "replace").strip()
+                line = raw.decode("ascii", "replace").strip().strip("\a").strip()
                 if line:
                     lines.append(line)
                     if line.startswith(until):

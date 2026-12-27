@@ -51,8 +51,7 @@ void TeensyTouch::begin()
     SPI1.begin();
 }
 
-void TeensyTouch::set_orientation(DisplayOrientation orientation,
-                                  bool               flipped)
+void TeensyTouch::set_orientation(DisplayOrientation orientation, bool flipped)
 {
     orientation_ = orientation;
     flipped_     = flipped;

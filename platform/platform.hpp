@@ -196,7 +196,9 @@ class ICanBus
          *
          * @returns False if this board has no bench mode.
          */
-        virtual bool bench_begin(uint32_t baud, bool listen_only, IBenchSink *sink)
+        virtual bool bench_begin(uint32_t    baud,
+                                 bool        listen_only,
+                                 IBenchSink *sink)
         {
             (void)baud;
             (void)listen_only;

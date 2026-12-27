@@ -219,8 +219,7 @@ void test_vertical_is_a_transpose_of_horizontal()
 void test_five_panels_vertical_is_2x2_plus_wide_row()
 {
     gui::PanelSlot slots[gui::MAX_PANELS];
-    uint8_t        n
-        = gui::compute_layout(5, gui::LayoutOrientation::Vertical, slots);
+    uint8_t n = gui::compute_layout(5, gui::LayoutOrientation::Vertical, slots);
 
     TEST_ASSERT_EQUAL_UINT8(5, n);
 
