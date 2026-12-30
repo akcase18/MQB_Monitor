@@ -1,5 +1,7 @@
 # core/logging/
 
+> **Left out of builds by default.** Set `FEATURE_LOGGING` to `1` under `[features]` in [platformio.ini](../../platformio.ini) to include the recorder, its screen and the `LOG*` USB commands. This module and its tests compile either way.
+
 Continuous signal-history recorder over the platform's `IStorage` (LittleFS_Program on internal Teensy flash, a host directory on the simulator — see [platform](../../platform/README.md)).
 
 Recording is **opt-in**: nothing is written at all unless `Settings::logging_enabled` is set, toggled from [gui/screens](../../gui/screens/README.md)' `LoggingScreen` (swipe up from InfoScreen). Driving normally costs one bool test per sample tick; the user starts a capture when there's a drive worth keeping. Switching it off flushes whatever is buffered rather than stranding it, and drops every primed baseline so resuming re-primes instead of bridging the pause with a pre-pause value.

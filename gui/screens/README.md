@@ -9,7 +9,7 @@ InfoScreen  ──(swipe down gesture)──>  SettingsScreen ──(Theme row)�
      │                                       │
      │                                       └─(WiFi row)────────────> WirelessSetupScreen
      │
-     └─(swipe up)──> LoggingScreen
+     └─(swipe up, FEATURE_LOGGING builds only)──> LoggingScreen
      │
      └─(host SNIFFREQ + popup Start)──> SnifferScreen ──(Stop)──> InfoScreen
      │
